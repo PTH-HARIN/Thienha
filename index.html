@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>🌌 Mặt Trăng 3D</title>
+<title>Mặt Trăng 3D</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -17,11 +17,18 @@
     -webkit-user-select: none;
   }
 
+  /* Khung giao diện luôn nằm ngang tỉ lệ 4:3, căn giữa màn hình */
   #app {
     position: fixed;
-    inset: 0;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(100vw, 133.333vh);
+    height: min(75vw, 100vh);
+    overflow: hidden;
     cursor: grab;
     touch-action: none;
+    box-shadow: 0 0 80px rgba(30, 50, 120, .35);
   }
   #app:active { cursor: grabbing; }
   canvas { display: block; }
@@ -60,27 +67,11 @@
     box-shadow: 0 0 22px rgba(255, 220, 140, .35);
     transform: translateY(-1px);
   }
-
-  .hint {
-    position: fixed;
-    left: 50%;
-    bottom: clamp(46px, 7vmin, 72px);
-    transform: translateX(-50%);
-    font-size: clamp(9px, 1.15vmin, 12px);
-    color: rgba(185, 205, 255, .55);
-    letter-spacing: .08em;
-    pointer-events: none;
-    white-space: nowrap;
-    text-shadow: 0 0 10px rgba(0,0,0,.9);
-    z-index: 9;
-  }
 </style>
 </head>
 <body>
 
 <div id="app"></div>
-
-<div class="hint">Kéo để xoay 360° · Cuộn / chụm để thu phóng · Nhấp đúp để đặt lại</div>
 
 <div class="hud-bottom">
   <button class="btn" id="btnZoomIn">＋ Phóng to</button>
@@ -100,9 +91,7 @@
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x040414, 0.0020);
 
-  const camera = new THREE.PerspectiveCamera(
-    45, window.innerWidth / window.innerHeight, 0.1, 2000
-  );
+  const camera = new THREE.PerspectiveCamera(45, 4 / 3, 0.1, 2000);
 
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -110,33 +99,32 @@
     powerPreference: "high-performance"
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setClearColor(0x02030c, 1);
   container.appendChild(renderer.domElement);
 
-  /* Ánh sáng */
-  const ambient = new THREE.AmbientLight(0x8fa8ff, 0.78);
+  /* Ánh sáng trung tính để mặt trăng không bị ám màu */
+  const ambient = new THREE.AmbientLight(0xc8d4ff, 0.8);
   scene.add(ambient);
 
-  const moonLight = new THREE.PointLight(0xfff1cc, 2.5, 30, 1.3);
+  const moonLight = new THREE.PointLight(0xffffff, 2.2, 32, 1.3);
   scene.add(moonLight);
 
-  const rimLight1 = new THREE.DirectionalLight(0x88b4ff, 0.9);
+  const rimLight1 = new THREE.DirectionalLight(0xbfd4ff, 0.9);
   rimLight1.position.set(12, 8, 14);
   scene.add(rimLight1);
 
-  const rimLight2 = new THREE.DirectionalLight(0xff9ad5, 0.65);
+  const rimLight2 = new THREE.DirectionalLight(0xd8c8ff, 0.55);
   rimLight2.position.set(-14, -6, -10);
   scene.add(rimLight2);
 
   /* =========================================================
-     BỘ ĐIỀU KHIỂN GÓC NHÌN 360° (CHỈ XOAY BẰNG TAY)
+     BỘ ĐIỀU KHIỂN GÓC NHÌN 360°
      ========================================================= */
   const camState = {
     theta: 0.0,
-    phi: Math.PI * 0.5,          // nằm ngang chính diện ban đầu
-    radius: 15.5,
-    targetRadius: 15.5,
+    phi: Math.PI * 0.5,
+    radius: 14.5,
+    targetRadius: 14.5,
     targetTheta: 0.0,
     targetPhi: Math.PI * 0.5,
     dragging: false,
@@ -202,7 +190,7 @@
       const pts = Array.from(camState.pointers.values());
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       const delta = camState.pinchDist - dist;
-      camState.targetRadius = Math.max(6.5, Math.min(34, camState.targetRadius + delta * 0.025));
+      camState.targetRadius = Math.max(6.5, Math.min(32, camState.targetRadius + delta * 0.025));
       camState.pinchDist = dist;
       return;
     }
@@ -238,21 +226,21 @@
   container.addEventListener('wheel', function (e) {
     e.preventDefault();
     camState.targetRadius += e.deltaY * 0.012;
-    camState.targetRadius = Math.max(6.5, Math.min(34, camState.targetRadius));
+    camState.targetRadius = Math.max(6.5, Math.min(32, camState.targetRadius));
   }, { passive: false });
 
   container.addEventListener('dblclick', resetView);
 
   function resetView() {
     camState.targetTheta = 0;
-    camState.targetPhi = Math.PI * 0.5;   // nằm ngang như ảnh mẫu
-    camState.targetRadius = 15.5;
+    camState.targetPhi = Math.PI * 0.5;
+    camState.targetRadius = 14.5;
     camState.vTheta = 0;
     camState.vPhi = 0;
   }
 
   /* =========================================================
-     HÀM TIỆN ÍCH VẼ NEON LINE ART
+     HÀM VẼ NEON LINE ART
      ========================================================= */
   function makeCanvas(w, h) {
     const c = document.createElement('canvas');
@@ -264,7 +252,7 @@
   function neonPath(ctx, pathFn, opts) {
     opts = opts || {};
     const lw = opts.lineWidth || 6;
-    const glow = opts.glow || '#9fd4ff';
+    const glow = opts.glow || '#bfe4ff';
     const glowBlur = opts.glowBlur || 18;
     const fill = opts.fill || null;
 
@@ -281,14 +269,14 @@
 
     ctx.shadowColor = glow;
     ctx.shadowBlur = glowBlur;
-    ctx.strokeStyle = 'rgba(180,220,255,0.92)';
+    ctx.strokeStyle = 'rgba(185,224,255,0.92)';
     ctx.lineWidth = lw * 1.35;
     ctx.beginPath();
     pathFn(ctx);
     ctx.stroke();
 
     ctx.shadowBlur = glowBlur * 0.55;
-    ctx.strokeStyle = 'rgba(235,246,255,0.96)';
+    ctx.strokeStyle = 'rgba(238,248,255,0.97)';
     ctx.lineWidth = lw * 0.95;
     ctx.beginPath();
     pathFn(ctx);
@@ -305,9 +293,7 @@
   }
 
   function neonCircle(ctx, x, y, r, opts) {
-    neonPath(ctx, function (c) {
-      c.arc(x, y, r, 0, Math.PI * 2);
-    }, opts);
+    neonPath(ctx, function (c) { c.arc(x, y, r, 0, Math.PI * 2); }, opts);
   }
 
   function neonDot(ctx, x, y, r, color) {
@@ -322,156 +308,435 @@
   }
 
   /* =========================================================
-     CÁC ICON NEON (512x512)
+     CÁC ICON NEON MỚI (TRỪ TRÀ SỮA & VŨ TRỤ)
      ========================================================= */
 
-  /* 🐔 CON GÀ */
+  /* ---------- 🐔 CON GÀ ---------- */
   function createRoosterCanvas() {
     const c = makeCanvas(512, 512);
     const ctx = c.getContext('2d');
-    const g = { glow: '#a8dcff', lineWidth: 11 };
-    const G2 = { glow: '#ffd98a', lineWidth: 10 };
+    const main = { glow: '#bfe4ff', lineWidth: 12, glowBlur: 20, fill: 'rgba(255,255,255,0.10)' };
+    const det  = { glow: '#bfe4ff', lineWidth: 8,  glowBlur: 12 };
+    const warm = { glow: '#ffe4a8', lineWidth: 10, glowBlur: 14 };
 
-    neonPath(ctx, function (x) {
-      x.moveTo(208, 108);
-      x.bezierCurveTo(195, 62, 232, 52, 240, 86);
-      x.bezierCurveTo(248, 40, 288, 42, 286, 84);
-      x.bezierCurveTo(304, 52, 336, 68, 316, 108);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(206, 106);
-      x.bezierCurveTo(190, 126, 190, 162, 214, 176);
-      x.bezierCurveTo(236, 188, 268, 186, 282, 170);
-      x.bezierCurveTo(296, 156, 294, 126, 274, 110);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(286, 124);
-      x.lineTo(332, 138);
-      x.lineTo(284, 154);
-      x.closePath();
-    }, G2);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(274, 162);
-      x.bezierCurveTo(294, 178, 290, 204, 266, 208);
-      x.bezierCurveTo(256, 194, 260, 174, 274, 162);
-    }, G2);
-
-    neonDot(ctx, 258, 132, 7);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(208, 172);
-      x.bezierCurveTo(176, 204, 162, 252, 184, 288);
-      x.bezierCurveTo(202, 318, 252, 326, 284, 302);
-      x.bezierCurveTo(308, 282, 312, 236, 292, 204);
-      x.bezierCurveTo(282, 188, 272, 178, 264, 170);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(206, 222);
-      x.bezierCurveTo(178, 236, 172, 274, 204, 286);
-      x.bezierCurveTo(232, 296, 260, 274, 256, 246);
-      x.bezierCurveTo(252, 228, 232, 216, 206, 222);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(190, 252);
-      x.quadraticCurveTo(214, 242, 236, 256);
-      x.moveTo(194, 270);
-      x.quadraticCurveTo(220, 262, 244, 274);
-    }, { glow: '#a8dcff', lineWidth: 7, glowBlur: 12 });
-
+    // Lông đuôi lớn xòe bên trái
     const tailArcs = [
-      [186, 218, 132, 136, 44, 78, 56, 138],
-      [180, 236, 108, 156, 20, 108, 40, 168],
-      [188, 256, 102, 190, 18, 152, 56, 204],
-      [198, 274, 112, 224, 42, 196, 84, 238]
+      { sx: 188, sy: 214, c1x: 132, c1y: 142, c2x: 62,  c2y: 112, ex: 74,  ey: 178 },
+      { sx: 178, sy: 236, c1x: 104, c1y: 176, c2x: 28,  c2y: 158, ex: 42,  ey: 226 },
+      { sx: 174, sy: 262, c1x: 90,  c1y: 214, c2x: 16,  c2y: 212, ex: 34,  ey: 280 },
+      { sx: 182, sy: 288, c1x: 100, c1y: 264, c2x: 34,  c2y: 276, ex: 62,  ey: 326 }
     ];
     tailArcs.forEach(function (t) {
       neonPath(ctx, function (x) {
-        x.moveTo(t[0], t[1]);
-        x.bezierCurveTo(t[2], t[3], t[4], t[5], t[6], t[7]);
-      }, { glow: '#b4e2ff', lineWidth: 10, glowBlur: 16 });
+        x.moveTo(t.sx, t.sy);
+        x.bezierCurveTo(t.c1x, t.c1y, t.c2x, t.c2y, t.ex, t.ey);
+      }, det);
+      // Lông đuôi phụ phía trong
+      neonPath(ctx, function (x) {
+        x.moveTo(t.sx, t.sy + 6);
+        x.bezierCurveTo(t.c1x + 24, t.c1y + 18, t.c2x + 26, t.c2y + 20, t.ex + 16, t.ey + 6);
+      }, { glow: '#bfe4ff', lineWidth: 6, glowBlur: 9 });
     });
 
+    // Thân gà bầu dục
     neonPath(ctx, function (x) {
-      x.moveTo(220, 312);
-      x.lineTo(214, 366);
-      x.moveTo(262, 314);
-      x.lineTo(268, 368);
-    }, g);
+      x.ellipse(286, 274, 112, 92, -0.14, 0, Math.PI * 2);
+    }, main);
 
+    // Cánh
     neonPath(ctx, function (x) {
-      x.moveTo(214, 366); x.lineTo(186, 392);
-      x.moveTo(214, 366); x.lineTo(216, 402);
-      x.moveTo(214, 366); x.lineTo(240, 388);
-      x.moveTo(268, 368); x.lineTo(244, 394);
-      x.moveTo(268, 368); x.lineTo(270, 404);
-      x.moveTo(268, 368); x.lineTo(296, 390);
-    }, g);
+      x.moveTo(232, 248);
+      x.bezierCurveTo(274, 226, 336, 240, 352, 276);
+      x.bezierCurveTo(338, 308, 276, 316, 230, 292);
+    }, det);
+    neonPath(ctx, function (x) {
+      x.moveTo(248, 270);
+      x.quadraticCurveTo(292, 258, 328, 280);
+    }, { glow: '#bfe4ff', lineWidth: 5.5, glowBlur: 8 });
+
+    // Cổ nối lên đầu
+    neonPath(ctx, function (x) {
+      x.moveTo(330, 198);
+      x.bezierCurveTo(352, 182, 378, 186, 392, 204);
+      x.moveTo(282, 196);
+      x.bezierCurveTo(300, 178, 320, 168, 336, 168);
+    }, main);
+
+    // Đầu gà
+    neonCircle(ctx, 358, 150, 56, main);
+
+    // Mào gà 3 múi
+    neonPath(ctx, function (x) {
+      x.moveTo(318, 108);
+      x.bezierCurveTo(306, 72, 334, 62, 342, 92);
+      x.bezierCurveTo(350, 52, 382, 54, 380, 90);
+      x.bezierCurveTo(396, 62, 424, 76, 406, 108);
+    }, warm);
+
+    // Mỏ
+    neonPath(ctx, function (x) {
+      x.moveTo(408, 142);
+      x.bezierCurveTo(444, 148, 456, 158, 448, 168);
+      x.bezierCurveTo(430, 174, 410, 174, 396, 168);
+    }, warm);
+
+    // Yếm
+    neonPath(ctx, function (x) {
+      x.moveTo(392, 170);
+      x.bezierCurveTo(410, 188, 404, 214, 384, 218);
+      x.bezierCurveTo(372, 202, 374, 182, 392, 170);
+    }, warm);
+
+    // Mắt
+    neonDot(ctx, 372, 138, 7);
+
+    // Hai chân
+    const legs = [
+      { x1: 252, y1: 352, x2: 244, y2: 416 },
+      { x1: 316, y1: 352, x2: 324, y2: 416 }
+    ];
+    legs.forEach(function (l) {
+      neonPath(ctx, function (x) {
+        x.moveTo(l.x1, l.y1);
+        x.lineTo(l.x2, l.y2);
+      }, main);
+      // Bàn chân 3 ngón
+      neonPath(ctx, function (x) {
+        x.moveTo(l.x2, l.y2);
+        x.lineTo(l.x2 - 34, l.y2 + 26);
+        x.moveTo(l.x2, l.y2);
+        x.lineTo(l.x2 + 2,  l.y2 + 38);
+        x.moveTo(l.x2, l.y2);
+        x.lineTo(l.x2 + 34, l.y2 + 24);
+      }, det);
+    });
 
     return c;
   }
 
-  /* 🦆 CON VỊT */
+  /* ---------- 🦆 CON VỊT ---------- */
   function createDuckCanvas() {
     const c = makeCanvas(512, 512);
     const ctx = c.getContext('2d');
-    const g = { glow: '#a8dcff', lineWidth: 11 };
-    const G2 = { glow: '#ffe08a', lineWidth: 10 };
+    const main = { glow: '#bfe4ff', lineWidth: 12, glowBlur: 20, fill: 'rgba(255,255,255,0.10)' };
+    const det  = { glow: '#bfe4ff', lineWidth: 8,  glowBlur: 12 };
+    const warm = { glow: '#ffe4a8', lineWidth: 10, glowBlur: 14 };
 
+    // Đuôi vểnh bên phải
     neonPath(ctx, function (x) {
-      x.moveTo(220, 112);
-      x.bezierCurveTo(172, 112, 148, 148, 158, 188);
-      x.bezierCurveTo(166, 218, 196, 232, 224, 228);
-    }, g);
+      x.moveTo(398, 258);
+      x.bezierCurveTo(436, 238, 466, 208, 452, 176);
+      x.bezierCurveTo(432, 190, 416, 214, 396, 226);
+    }, main);
 
+    // Thân vịt bầu dục
     neonPath(ctx, function (x) {
-      x.moveTo(162, 160);
-      x.bezierCurveTo(112, 164, 94, 182, 114, 200);
-      x.bezierCurveTo(132, 214, 164, 206, 178, 192);
-    }, G2);
+      x.ellipse(286, 286, 122, 88, -0.10, 0, Math.PI * 2);
+    }, main);
 
-    neonDot(ctx, 192, 156, 7);
-
+    // Cánh
     neonPath(ctx, function (x) {
-      x.moveTo(224, 228);
-      x.bezierCurveTo(248, 246, 284, 246, 304, 224);
-      x.bezierCurveTo(344, 228, 392, 244, 424, 220);
-      x.bezierCurveTo(446, 204, 452, 168, 430, 156);
-      x.bezierCurveTo(416, 174, 404, 192, 386, 202);
-      x.bezierCurveTo(382, 286, 312, 336, 240, 330);
-      x.bezierCurveTo(188, 324, 152, 286, 160, 242);
-    }, g);
-
+      x.moveTo(268, 252);
+      x.bezierCurveTo(318, 236, 376, 256, 380, 292);
+      x.bezierCurveTo(362, 318, 296, 322, 256, 296);
+    }, det);
     neonPath(ctx, function (x) {
-      x.moveTo(238, 248);
-      x.bezierCurveTo(286, 234, 342, 252, 348, 284);
-      x.bezierCurveTo(336, 306, 272, 310, 232, 288);
-    }, g);
+      x.moveTo(286, 274);
+      x.quadraticCurveTo(330, 266, 360, 286);
+    }, { glow: '#bfe4ff', lineWidth: 5.5, glowBlur: 8 });
 
+    // Cổ + đầu
     neonPath(ctx, function (x) {
-      x.moveTo(256, 268);
-      x.quadraticCurveTo(292, 262, 324, 278);
-    }, { glow: '#a8dcff', lineWidth: 7, glowBlur: 12 });
+      x.moveTo(206, 232);
+      x.bezierCurveTo(196, 204, 186, 186, 168, 174);
+      x.moveTo(248, 228);
+      x.bezierCurveTo(242, 196, 226, 172, 206, 160);
+    }, main);
 
+    neonCircle(ctx, 170, 158, 58, main);
+
+    // Mỏ dẹt hướng trái
     neonPath(ctx, function (x) {
-      x.moveTo(232, 330); x.lineTo(222, 384);
-      x.moveTo(222, 384); x.lineTo(188, 406);
-      x.moveTo(222, 384); x.lineTo(224, 414);
-      x.moveTo(222, 384); x.lineTo(256, 404);
-      x.moveTo(296, 326); x.lineTo(292, 380);
-      x.moveTo(292, 380); x.lineTo(262, 404);
-      x.moveTo(292, 380); x.lineTo(294, 412);
-      x.moveTo(292, 380); x.lineTo(326, 398);
-    }, g);
+      x.moveTo(126, 146);
+      x.bezierCurveTo(84, 148, 64, 162, 78, 178);
+      x.bezierCurveTo(96, 190, 128, 186, 142, 174);
+    }, warm);
+    neonPath(ctx, function (x) {
+      x.moveTo(104, 164);
+      x.quadraticCurveTo(118, 168, 130, 162);
+    }, { glow: '#ffe4a8', lineWidth: 6, glowBlur: 8 });
+
+    // Mắt
+    neonDot(ctx, 148, 146, 7);
+
+    // Hai chân có màng
+    const legs = [
+      { x1: 268, y1: 368, x2: 258, y2: 422 },
+      { x1: 342, y1: 366, x2: 350, y2: 422 }
+    ];
+    legs.forEach(function (l) {
+      neonPath(ctx, function (x) {
+        x.moveTo(l.x1, l.y1);
+        x.lineTo(l.x2, l.y2);
+      }, main);
+      neonPath(ctx, function (x) {
+        x.moveTo(l.x2, l.y2);
+        x.lineTo(l.x2 - 38, l.y2 + 20);
+        x.moveTo(l.x2, l.y2);
+        x.lineTo(l.x2 + 2,  l.y2 + 34);
+        x.moveTo(l.x2, l.y2);
+        x.lineTo(l.x2 + 38, l.y2 + 20);
+      }, det);
+    });
 
     return c;
   }
 
-  /* 🧋 TRÀ SỮA */
+  /* ---------- 🐯 CON HỔ ---------- */
+  function createTigerCanvas() {
+    const c = makeCanvas(512, 512);
+    const ctx = c.getContext('2d');
+    const main = { glow: '#bfe4ff', lineWidth: 11, glowBlur: 18, fill: 'rgba(255,255,255,0.10)' };
+    const det  = { glow: '#bfe4ff', lineWidth: 8,  glowBlur: 12 };
+    const warm = { glow: '#ffe4a8', lineWidth: 9, glowBlur: 12 };
+
+    // Tai tròn
+    neonCircle(ctx, 130, 104, 26, main);
+    neonCircle(ctx, 242, 94, 26, main);
+
+    // Đầu hổ tròn
+    neonCircle(ctx, 190, 174, 82, main);
+
+    // Vằn trán
+    neonPath(ctx, function (x) {
+      x.moveTo(162, 104); x.lineTo(170, 132);
+      x.moveTo(190, 98);  x.lineTo(192, 128);
+      x.moveTo(216, 102); x.lineTo(208, 132);
+    }, det);
+
+    // Mắt
+    neonDot(ctx, 156, 166, 8);
+    neonDot(ctx, 222, 162, 8);
+
+    // Mũi + miệng
+    neonPath(ctx, function (x) {
+      x.moveTo(178, 196);
+      x.lineTo(204, 196);
+      x.lineTo(191, 212);
+      x.closePath();
+      x.moveTo(191, 212);
+      x.lineTo(191, 224);
+      x.moveTo(168, 228);
+      x.quadraticCurveTo(191, 244, 214, 228);
+    }, warm);
+
+    // Râu mép
+    neonPath(ctx, function (x) {
+      x.moveTo(124, 192); x.lineTo(78, 182);
+      x.moveTo(126, 208); x.lineTo(82, 214);
+      x.moveTo(256, 192); x.lineTo(302, 182);
+      x.moveTo(254, 208); x.lineTo(298, 214);
+    }, { glow: '#bfe4ff', lineWidth: 6, glowBlur: 10 });
+
+    // Vằn má hai bên
+    neonPath(ctx, function (x) {
+      x.moveTo(118, 164); x.lineTo(98, 174);
+      x.moveTo(118, 184); x.lineTo(98, 194);
+      x.moveTo(262, 162); x.lineTo(282, 172);
+      x.moveTo(262, 182); x.lineTo(282, 192);
+    }, det);
+
+    // Thân hổ kéo dài sang phải
+    neonPath(ctx, function (x) {
+      x.moveTo(252, 210);
+      x.bezierCurveTo(308, 190, 372, 198, 414, 232);
+      x.bezierCurveTo(442, 254, 460, 276, 452, 306);
+      x.bezierCurveTo(440, 342, 390, 354, 342, 346);
+      x.bezierCurveTo(290, 338, 248, 312, 236, 276);
+    }, main);
+
+    // Vằn trên thân
+    neonPath(ctx, function (x) {
+      x.moveTo(300, 208); x.quadraticCurveTo(310, 232, 298, 256);
+      x.moveTo(338, 212); x.quadraticCurveTo(348, 238, 336, 264);
+      x.moveTo(376, 226); x.quadraticCurveTo(386, 252, 374, 278);
+      x.moveTo(412, 250); x.quadraticCurveTo(420, 274, 408, 298);
+    }, det);
+
+    // Đuôi cong lên
+    neonPath(ctx, function (x) {
+      x.moveTo(444, 246);
+      x.bezierCurveTo(486, 212, 492, 156, 462, 134);
+      x.bezierCurveTo(448, 152, 452, 184, 434, 208);
+    }, main);
+    neonPath(ctx, function (x) {
+      x.moveTo(468, 158); x.lineTo(480, 176);
+      x.moveTo(456, 184); x.lineTo(470, 198);
+    }, det);
+
+    // Chân trước (2 chân dưới ngực)
+    neonPath(ctx, function (x) {
+      x.moveTo(244, 292);
+      x.bezierCurveTo(228, 326, 208, 356, 178, 368);
+      x.bezierCurveTo(160, 374, 146, 364, 152, 348);
+      x.moveTo(286, 326);
+      x.bezierCurveTo(282, 356, 264, 382, 234, 392);
+      x.bezierCurveTo(216, 398, 202, 386, 208, 370);
+    }, main);
+
+    // Chân sau (2 chân dưới mông)
+    neonPath(ctx, function (x) {
+      x.moveTo(404, 330);
+      x.bezierCurveTo(424, 356, 430, 386, 412, 404);
+      x.bezierCurveTo(396, 418, 376, 410, 378, 392);
+      x.moveTo(350, 348);
+      x.bezierCurveTo(354, 378, 342, 404, 318, 414);
+      x.bezierCurveTo(302, 420, 290, 408, 296, 392);
+    }, main);
+
+    return c;
+  }
+
+  /* ---------- 🐶 CON CHÓ ---------- */
+  function createDogCanvas() {
+    const c = makeCanvas(512, 512);
+    const ctx = c.getContext('2d');
+    const main = { glow: '#bfe4ff', lineWidth: 11, glowBlur: 18, fill: 'rgba(255,255,255,0.10)' };
+    const det  = { glow: '#bfe4ff', lineWidth: 8,  glowBlur: 12 };
+    const warm = { glow: '#ffe4a8', lineWidth: 9, glowBlur: 12 };
+
+    // Tai cụp bên trái đầu
+    neonPath(ctx, function (x) {
+      x.moveTo(148, 118);
+      x.bezierCurveTo(104, 134, 96, 184, 122, 204);
+      x.bezierCurveTo(142, 216, 162, 196, 164, 168);
+    }, main);
+
+    // Đầu chó tròn
+    neonCircle(ctx, 198, 184, 74, main);
+
+    // Mõm nhô sang trái
+    neonPath(ctx, function (x) {
+      x.moveTo(134, 196);
+      x.bezierCurveTo(100, 204, 88, 226, 104, 244);
+      x.bezierCurveTo(122, 260, 160, 254, 176, 232);
+    }, main);
+
+    // Mũi
+    neonCircle(ctx, 108, 224, 10, { glow: '#ffe4a8', lineWidth: 5, fill: 'rgba(255,255,255,0.35)' });
+
+    // Mắt
+    neonDot(ctx, 170, 176, 8);
+
+    // Miệng cười + lưỡi thè
+    neonPath(ctx, function (x) {
+      x.moveTo(124, 244);
+      x.quadraticCurveTo(148, 264, 176, 252);
+    }, warm);
+    neonPath(ctx, function (x) {
+      x.moveTo(140, 248);
+      x.bezierCurveTo(132, 276, 150, 292, 166, 276);
+      x.bezierCurveTo(172, 264, 166, 252, 158, 246);
+    }, warm);
+
+    // Tai phải xõa ra sau
+    neonPath(ctx, function (x) {
+      x.moveTo(252, 144);
+      x.bezierCurveTo(290, 132, 316, 162, 302, 196);
+      x.bezierCurveTo(290, 218, 268, 214, 262, 194);
+    }, main);
+
+    // Thân chó đang chạy/nhảy
+    neonPath(ctx, function (x) {
+      x.moveTo(256, 226);
+      x.bezierCurveTo(312, 198, 384, 208, 428, 246);
+      x.bezierCurveTo(458, 272, 470, 306, 456, 336);
+      x.bezierCurveTo(438, 370, 384, 380, 334, 366);
+      x.bezierCurveTo(282, 352, 242, 318, 232, 282);
+    }, main);
+
+    // Đuôi xù vểnh lên
+    neonPath(ctx, function (x) {
+      x.moveTo(438, 256);
+      x.bezierCurveTo(482, 226, 500, 178, 472, 150);
+      x.bezierCurveTo(456, 168, 452, 200, 430, 224);
+    }, main);
+    neonPath(ctx, function (x) {
+      x.moveTo(474, 176);
+      x.bezierCurveTo(486, 164, 492, 182, 478, 198);
+    }, det);
+
+    // Lông xù ức
+    neonPath(ctx, function (x) {
+      x.moveTo(238, 280);
+      x.bezierCurveTo(216, 296, 206, 322, 222, 344);
+    }, det);
+
+    // Chân trước vươn về trái
+    neonPath(ctx, function (x) {
+      x.moveTo(244, 324);
+      x.bezierCurveTo(220, 354, 192, 378, 162, 388);
+      x.bezierCurveTo(146, 394, 134, 382, 142, 366);
+      x.moveTo(286, 350);
+      x.bezierCurveTo(274, 382, 248, 404, 216, 412);
+      x.bezierCurveTo(198, 416, 186, 404, 194, 388);
+    }, main);
+
+    // Chân sau đạp về phải
+    neonPath(ctx, function (x) {
+      x.moveTo(404, 352);
+      x.bezierCurveTo(432, 376, 456, 396, 478, 402);
+      x.bezierCurveTo(494, 406, 500, 390, 486, 378);
+      x.moveTo(356, 368);
+      x.bezierCurveTo(378, 398, 404, 416, 430, 422);
+      x.bezierCurveTo(446, 426, 452, 410, 438, 398);
+    }, main);
+
+    return c;
+  }
+
+  /* ---------- 🪐 HÀNH TINH CÓ VÀNH ---------- */
+  function createRingedPlanetCanvas() {
+    const c = makeCanvas(512, 512);
+    const ctx = c.getContext('2d');
+    const main = { glow: '#bfe4ff', lineWidth: 11, glowBlur: 18, fill: 'rgba(255,255,255,0.08)' };
+    const warm = { glow: '#ffe4a8', lineWidth: 9, glowBlur: 14 };
+    const det  = { glow: '#bfe4ff', lineWidth: 7, glowBlur: 11 };
+
+    ctx.save();
+    ctx.translate(256, 256);
+    ctx.rotate(-0.38);
+
+    // Vành sau (nửa trên ellipse)
+    neonPath(ctx, function (x) {
+      x.ellipse(0, 0, 190, 56, 0, Math.PI, Math.PI * 2);
+    }, warm);
+
+    // Hành tinh tròn
+    neonCircle(ctx, 0, 0, 112, main);
+
+    // Các dải khí quyển
+    neonPath(ctx, function (x) {
+      x.ellipse(0, -34, 96, 24, 0, Math.PI * 0.08, Math.PI * 0.92);
+      x.ellipse(0, 34, 100, 26, 0, Math.PI * 0.08, Math.PI * 0.92);
+    }, det);
+    neonPath(ctx, function (x) {
+      x.ellipse(0, 0, 104, 18, 0, Math.PI * 0.12, Math.PI * 0.88);
+    }, { glow: '#bfe4ff', lineWidth: 5, glowBlur: 8 });
+
+    // Vành trước (nửa dưới ellipse)
+    neonPath(ctx, function (x) {
+      x.ellipse(0, 0, 190, 56, 0, 0, Math.PI);
+    }, warm);
+    neonPath(ctx, function (x) {
+      x.ellipse(0, 0, 156, 42, 0, 0, Math.PI);
+    }, det);
+
+    ctx.restore();
+    return c;
+  }
+
+  /* ---------- 🧋 TRÀ SỮA (GIỮ NGUYÊN) ---------- */
   function createMilkteaCanvas() {
     const c = makeCanvas(512, 512);
     const ctx = c.getContext('2d');
@@ -523,189 +788,6 @@
     return c;
   }
 
-  /* 🐯 CON HỔ */
-  function createTigerCanvas() {
-    const c = makeCanvas(512, 512);
-    const ctx = c.getContext('2d');
-    const g = { glow: '#a8dcff', lineWidth: 10 };
-    const G2 = { glow: '#ffe08a', lineWidth: 9 };
-
-    neonCircle(ctx, 130, 118, 28, g);
-    neonCircle(ctx, 212, 108, 26, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(110, 148);
-      x.bezierCurveTo(82, 174, 80, 224, 114, 252);
-      x.bezierCurveTo(144, 276, 204, 274, 232, 246);
-      x.bezierCurveTo(258, 220, 254, 166, 226, 138);
-      x.bezierCurveTo(202, 114, 142, 114, 110, 148);
-    }, g);
-
-    neonDot(ctx, 144, 188, 8);
-    neonDot(ctx, 202, 186, 8);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(164, 214); x.lineTo(182, 214); x.lineTo(173, 228); x.closePath();
-      x.moveTo(173, 228); x.lineTo(173, 240);
-      x.moveTo(154, 244); x.quadraticCurveTo(173, 256, 192, 244);
-    }, G2);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(102, 218); x.lineTo(64, 208);
-      x.moveTo(104, 232); x.lineTo(68, 236);
-      x.moveTo(244, 216); x.lineTo(282, 206);
-      x.moveTo(242, 230); x.lineTo(278, 234);
-    }, { glow: '#b8e4ff', lineWidth: 6, glowBlur: 10 });
-
-    neonPath(ctx, function (x) {
-      x.moveTo(152, 124); x.lineTo(164, 148);
-      x.moveTo(174, 120); x.lineTo(176, 146);
-      x.moveTo(196, 124); x.lineTo(186, 148);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(236, 192);
-      x.bezierCurveTo(292, 174, 362, 178, 414, 212);
-      x.bezierCurveTo(448, 236, 476, 224, 482, 192);
-      x.bezierCurveTo(486, 166, 462, 156, 448, 174);
-      x.moveTo(414, 212);
-      x.bezierCurveTo(432, 258, 424, 296, 398, 308);
-      x.bezierCurveTo(378, 316, 356, 304, 354, 282);
-      x.moveTo(392, 286);
-      x.bezierCurveTo(344, 292, 294, 286, 254, 268);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(244, 246);
-      x.bezierCurveTo(232, 286, 214, 316, 188, 330);
-      x.bezierCurveTo(172, 338, 154, 330, 158, 314);
-      x.bezierCurveTo(168, 308, 184, 308, 196, 298);
-      x.moveTo(276, 268);
-      x.bezierCurveTo(274, 304, 262, 332, 238, 346);
-      x.bezierCurveTo(222, 352, 206, 344, 210, 328);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(274, 184); x.quadraticCurveTo(284, 210, 272, 236);
-      x.moveTo(308, 182); x.quadraticCurveTo(318, 212, 306, 242);
-      x.moveTo(342, 186); x.quadraticCurveTo(350, 216, 338, 246);
-      x.moveTo(374, 196); x.quadraticCurveTo(382, 224, 370, 252);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(454, 176); x.lineTo(466, 196);
-      x.moveTo(470, 166); x.lineTo(478, 184);
-    }, { glow: '#a8dcff', lineWidth: 7, glowBlur: 12 });
-
-    return c;
-  }
-
-  /* 🐶 CON CHÓ */
-  function createDogCanvas() {
-    const c = makeCanvas(512, 512);
-    const ctx = c.getContext('2d');
-    const g = { glow: '#a8dcff', lineWidth: 11 };
-    const G2 = { glow: '#ffe08a', lineWidth: 10 };
-
-    neonPath(ctx, function (x) {
-      x.moveTo(128, 138);
-      x.bezierCurveTo(84, 158, 82, 214, 114, 226);
-      x.bezierCurveTo(134, 232, 146, 204, 144, 178);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(138, 146);
-      x.bezierCurveTo(116, 172, 116, 218, 142, 242);
-      x.bezierCurveTo(168, 266, 216, 260, 238, 234);
-      x.bezierCurveTo(256, 212, 252, 166, 226, 144);
-      x.bezierCurveTo(198, 122, 158, 124, 138, 146);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(136, 196);
-      x.bezierCurveTo(112, 202, 106, 224, 124, 236);
-      x.bezierCurveTo(140, 246, 164, 238, 172, 220);
-    }, G2);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(142, 234);
-      x.bezierCurveTo(136, 260, 152, 274, 166, 258);
-      x.bezierCurveTo(170, 248, 166, 238, 160, 232);
-    }, G2);
-
-    neonDot(ctx, 172, 182, 8);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(226, 144);
-      x.bezierCurveTo(262, 136, 286, 166, 272, 198);
-      x.bezierCurveTo(262, 216, 242, 214, 236, 196);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(238, 210);
-      x.bezierCurveTo(296, 180, 372, 184, 418, 218);
-      x.bezierCurveTo(456, 198, 474, 154, 448, 134);
-      x.bezierCurveTo(430, 152, 424, 182, 408, 198);
-      x.bezierCurveTo(398, 262, 322, 296, 244, 286);
-      x.bezierCurveTo(198, 280, 168, 254, 168, 230);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(224, 268);
-      x.bezierCurveTo(200, 288, 174, 302, 150, 296);
-      x.bezierCurveTo(136, 292, 136, 274, 152, 270);
-      x.moveTo(262, 280);
-      x.bezierCurveTo(248, 306, 224, 324, 198, 322);
-      x.bezierCurveTo(182, 320, 178, 304, 194, 298);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(384, 244);
-      x.bezierCurveTo(416, 264, 442, 268, 460, 252);
-      x.bezierCurveTo(470, 240, 456, 228, 440, 236);
-      x.moveTo(358, 270);
-      x.bezierCurveTo(382, 296, 412, 312, 436, 302);
-      x.bezierCurveTo(448, 296, 442, 280, 426, 280);
-    }, g);
-
-    neonPath(ctx, function (x) {
-      x.moveTo(242, 206);
-      x.quadraticCurveTo(260, 228, 256, 254);
-    }, { glow: '#ffe08a', lineWidth: 8, glowBlur: 12 });
-
-    return c;
-  }
-
-  /* 🪐 HÀNH TINH CÓ VÀNH */
-  function createRingedPlanetCanvas() {
-    const c = makeCanvas(512, 512);
-    const ctx = c.getContext('2d');
-    const g = { glow: '#a8dcff', lineWidth: 11 };
-
-    ctx.save();
-    ctx.translate(256, 256);
-    ctx.rotate(-0.42);
-
-    neonPath(ctx, function (x) {
-      x.ellipse(0, 0, 186, 54, 0, Math.PI, Math.PI * 2);
-    }, { glow: '#ffe08a', lineWidth: 10, glowBlur: 16 });
-
-    neonCircle(ctx, 0, 0, 112, g);
-
-    neonPath(ctx, function (x) {
-      x.ellipse(0, -28, 96, 28, 0, Math.PI * 0.08, Math.PI * 0.92);
-      x.ellipse(0, 32, 100, 30, 0, Math.PI * 0.1, Math.PI * 0.9);
-    }, { glow: '#a8dcff', lineWidth: 7, glowBlur: 12 });
-
-    neonPath(ctx, function (x) {
-      x.ellipse(0, 0, 186, 54, 0, 0, Math.PI);
-      x.ellipse(0, 0, 152, 40, 0, 0, Math.PI);
-    }, { glow: '#ffe08a', lineWidth: 10, glowBlur: 16 });
-
-    ctx.restore();
-    return c;
-  }
-
   /* =========================================================
      CHÚ CHUỘT NEON GIỮA MẶT TRĂNG
      ========================================================= */
@@ -716,17 +798,17 @@
 
     const opts = {
       glow: '#fff6d0',
-      lineWidth: 9.5,
-      glowBlur: 22,
-      fill: 'rgba(255, 245, 200, 0.12)'
+      lineWidth: 10,
+      glowBlur: 24,
+      fill: 'rgba(255, 248, 210, 0.10)'
     };
     const soft = {
       glow: '#ffe8a8',
-      lineWidth: 6.5,
-      glowBlur: 14
+      lineWidth: 7,
+      glowBlur: 15
     };
 
-    // Hai tai tròn lớn
+    // Tai tròn lớn
     neonCircle(ctx, -78, -108, 54, opts);
     neonCircle(ctx, 78, -108, 54, opts);
     neonCircle(ctx, -78, -108, 30, soft);
@@ -735,13 +817,13 @@
     // Đầu tròn
     neonCircle(ctx, 0, -42, 92, opts);
 
-    // Mắt tròn + đốm sáng
-    neonCircle(ctx, -34, -54, 12, { glow: '#fff6d0', lineWidth: 4.5, fill: 'rgba(255,250,230,0.9)' });
-    neonCircle(ctx, 34, -54, 12, { glow: '#fff6d0', lineWidth: 4.5, fill: 'rgba(255,250,230,0.9)' });
+    // Mắt + đốm sáng
+    neonCircle(ctx, -34, -54, 12, { glow: '#fff6d0', lineWidth: 4.5, fill: 'rgba(255,252,235,0.92)' });
+    neonCircle(ctx, 34, -54, 12, { glow: '#fff6d0', lineWidth: 4.5, fill: 'rgba(255,252,235,0.92)' });
     neonDot(ctx, -38, -58, 4);
     neonDot(ctx, 30, -58, 4);
 
-    // Mũi + miệng cười
+    // Mũi + miệng
     neonPath(ctx, function (x) {
       x.moveTo(-10, -26);
       x.lineTo(10, -26);
@@ -769,12 +851,12 @@
       x.bezierCurveTo(62, 166, 86, 102, 64, 38);
     }, opts);
 
-    // Bụng bầu dục
+    // Bụng
     neonPath(ctx, function (x) {
       x.ellipse(0, 108, 46, 42, 0, 0, Math.PI * 2);
     }, soft);
 
-    // Hai tay ôm vật trước ngực
+    // Hai tay ôm miếng phô mai
     neonPath(ctx, function (x) {
       x.moveTo(-46, 52);
       x.bezierCurveTo(-58, 74, -38, 96, -16, 88);
@@ -782,24 +864,23 @@
       x.bezierCurveTo(58, 74, 38, 96, 16, 88);
     }, opts);
 
-    // Miếng phô mai tam giác
     neonPath(ctx, function (x) {
       x.moveTo(0, 58);
       x.lineTo(34, 104);
       x.lineTo(-34, 104);
       x.closePath();
-    }, { glow: '#fff6d0', lineWidth: 6.5, glowBlur: 14, fill: 'rgba(255,244,200,0.25)' });
+    }, { glow: '#fff6d0', lineWidth: 6.5, glowBlur: 14, fill: 'rgba(255,244,200,0.22)' });
 
     neonCircle(ctx, -6, 88, 6, { glow: '#fff6d0', lineWidth: 4, glowBlur: 8 });
     neonCircle(ctx, 14, 92, 4.5, { glow: '#fff6d0', lineWidth: 4, glowBlur: 8 });
 
-    // Hai bàn chân dưới
+    // Hai chân dưới
     neonPath(ctx, function (x) {
       x.ellipse(-34, 170, 24, 14, -0.1, 0, Math.PI * 2);
       x.ellipse(34, 170, 24, 14, 0.1, 0, Math.PI * 2);
     }, opts);
 
-    // Đuôi cong dài bên phải
+    // Đuôi cong
     neonPath(ctx, function (x) {
       x.moveTo(62, 132);
       x.bezierCurveTo(126, 156, 152, 106, 118, 72);
@@ -810,13 +891,13 @@
   }
 
   /* =========================================================
-     TEXTURE MẶT TRĂNG (2048x1024) — MÀU VÀNG CAM NÂU ẤM
+     TEXTURE MẶT TRĂNG KHÔNG MÀU (XÁM TRUNG TÍNH)
      ========================================================= */
   function drawSparkleShape(ctx, x, y, size, color) {
     ctx.save();
     ctx.translate(x, y);
     ctx.fillStyle = color;
-    ctx.shadowColor = '#fff0b8';
+    ctx.shadowColor = '#e6eeff';
     ctx.shadowBlur = size * 0.7;
     ctx.beginPath();
     for (let i = 0; i < 8; i++) {
@@ -835,16 +916,17 @@
     const c = makeCanvas(W, H);
     const ctx = c.getContext('2d');
 
-    // Nền mặt trăng vàng cam nâu ấm (để nét neon trắng nổi rõ)
+    // Nền mặt trăng xám không màu, tương phản cao để chuột trắng nổi rõ
     const baseGrad = ctx.createLinearGradient(0, 0, W, H);
-    baseGrad.addColorStop(0,    '#f7dfa8');
-    baseGrad.addColorStop(0.25, '#e8c47c');
-    baseGrad.addColorStop(0.50, '#d2a356');
-    baseGrad.addColorStop(0.75, '#b07c34');
-    baseGrad.addColorStop(1,    '#84581e');
+    baseGrad.addColorStop(0,    '#e2e7f0');
+    baseGrad.addColorStop(0.22, '#b6bfce');
+    baseGrad.addColorStop(0.48, '#7d8798');
+    baseGrad.addColorStop(0.74, '#4a5262');
+    baseGrad.addColorStop(1,    '#252a34');
     ctx.fillStyle = baseGrad;
     ctx.fillRect(0, 0, W, H);
 
+    // Các mảng tối (maria) xám đậm
     const maria = [
       [512, 380, 240, 160], [720, 320, 180, 130], [420, 520, 200, 150],
       [860, 480, 170, 120], [1024, 260, 150, 110], [1480, 400, 210, 150],
@@ -852,9 +934,9 @@
     ];
     maria.forEach(function (m) {
       const mg = ctx.createRadialGradient(m[0], m[1], 10, m[0], m[1], m[2]);
-      mg.addColorStop(0,   'rgba(110,76,38,0.55)');
-      mg.addColorStop(0.6, 'rgba(140,100,52,0.30)');
-      mg.addColorStop(1,   'rgba(190,150,90,0)');
+      mg.addColorStop(0,   'rgba(35,40,52,0.55)');
+      mg.addColorStop(0.6, 'rgba(60,66,80,0.32)');
+      mg.addColorStop(1,   'rgba(120,128,145,0)');
       ctx.save();
       ctx.translate(m[0], m[1]);
       ctx.scale(1, m[3] / m[2]);
@@ -872,15 +954,16 @@
       return (seed - 1) / 2147483646;
     }
 
+    // Hố thiên thạch xám
     for (let i = 0; i < 420; i++) {
       const x = rand() * W;
       const y = 60 + rand() * (H - 120);
       const r = 6 + Math.pow(rand(), 2.2) * 68;
 
       const cg = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.08, x, y, r);
-      cg.addColorStop(0,   'rgba(90,60,26,0.55)');
-      cg.addColorStop(0.65,'rgba(135,96,48,0.32)');
-      cg.addColorStop(1,   'rgba(255,236,190,0.20)');
+      cg.addColorStop(0,   'rgba(20,24,32,0.55)');
+      cg.addColorStop(0.65,'rgba(55,62,76,0.32)');
+      cg.addColorStop(1,   'rgba(230,238,250,0.22)');
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fillStyle = cg;
@@ -888,23 +971,24 @@
 
       ctx.beginPath();
       ctx.arc(x, y, r * 0.96, Math.PI * 0.15, Math.PI * 0.9);
-      ctx.strokeStyle = 'rgba(255,248,220,0.42)';
+      ctx.strokeStyle = 'rgba(245,250,255,0.44)';
       ctx.lineWidth = Math.max(1.5, r * 0.12);
       ctx.stroke();
 
       ctx.beginPath();
       ctx.arc(x, y, r * 0.96, Math.PI * 1.08, Math.PI * 1.85);
-      ctx.strokeStyle = 'rgba(70,48,22,0.34)';
+      ctx.strokeStyle = 'rgba(10,12,18,0.40)';
       ctx.lineWidth = Math.max(1.5, r * 0.1);
       ctx.stroke();
     }
 
-    for (let i = 0; i < 16; i++) {
+    // Tia sáng mờ
+    for (let i = 0; i < 14; i++) {
       const x = rand() * W;
       const y = 140 + rand() * (H - 280);
       const r = 40 + rand() * 60;
       ctx.save();
-      ctx.strokeStyle = 'rgba(255,244,214,0.20)';
+      ctx.strokeStyle = 'rgba(235,242,255,0.18)';
       ctx.lineWidth = 2.5;
       for (let k = 0; k < 12; k++) {
         const a = (k / 12) * Math.PI * 2 + rand() * 0.2;
@@ -916,22 +1000,23 @@
       ctx.restore();
     }
 
-    // Vẽ con chuột neon ở chính giữa texture (u=0.5, v=0.5)
+    // Vẽ chú chuột neon ở chính giữa texture
     drawMouseOnMoon(ctx, W * 0.5, H * 0.5, 1.38);
 
+    // Sao lấp lánh trang trí
     const decoStars = [
       [0.18, 0.30, 22], [0.82, 0.28, 22], [0.20, 0.70, 18], [0.80, 0.72, 18],
       [0.07, 0.50, 16], [0.93, 0.50, 16], [0.35, 0.16, 14], [0.65, 0.84, 14]
     ];
     decoStars.forEach(function (s) {
-      drawSparkleShape(ctx, W * s[0], H * s[1], s[2], 'rgba(255,252,230,0.88)');
+      drawSparkleShape(ctx, W * s[0], H * s[1], s[2], 'rgba(240,246,255,0.88)');
     });
 
     return c;
   }
 
   /* =========================================================
-     TEXTURE TINH VÂN VŨ TRỤ (2048x1024)
+     TEXTURE TINH VÂN VŨ TRỤ
      ========================================================= */
   function drawSpiralGalaxyOnTexture(ctx, cx, cy, radius, rot, warmCore) {
     ctx.save();
@@ -1015,12 +1100,8 @@
     }
 
     const cloudColors = [
-      [15, 55, 145],
-      [95, 30, 160],
-      [190, 42, 130],
-      [30, 130, 215],
-      [245, 155, 65],
-      [110, 55, 225]
+      [15, 55, 145], [95, 30, 160], [190, 42, 130],
+      [30, 130, 215], [245, 155, 65], [110, 55, 225]
     ];
 
     ctx.save();
@@ -1116,7 +1197,7 @@
   }
 
   /* =========================================================
-     MẶT TRĂNG 3D
+     MẶT TRĂNG 3D KHÔNG MÀU
      ========================================================= */
   const moonGroup = new THREE.Group();
   scene.add(moonGroup);
@@ -1127,30 +1208,28 @@
 
   const moonMat = new THREE.MeshStandardMaterial({
     map: moonTex,
-    emissive: new THREE.Color(0xffd28a),
+    emissive: new THREE.Color(0xd8e2ff),
     emissiveMap: moonTex,
-    emissiveIntensity: 0.42,
-    roughness: 0.85,
+    emissiveIntensity: 0.22,
+    roughness: 0.88,
     metalness: 0.05,
     bumpMap: moonTex,
-    bumpScale: 0.04
+    bumpScale: 0.045
   });
 
   const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(2.15, 96, 96), moonMat);
-
-  // Đưa tâm texture (u=0.5, nơi vẽ con chuột) ra mặt trước +Z đúng chiều thẳng đứng
   moonMesh.rotation.y = -Math.PI / 2;
   moonGroup.add(moonMesh);
 
-  // Vỏ sáng khí quyển Fresnel
+  // Vỏ sáng khí quyển trung tính
   const haloShader = new THREE.ShaderMaterial({
     transparent: true,
     side: THREE.BackSide,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     uniforms: {
-      glowColor: { value: new THREE.Color(0xffdca0) },
-      glowColor2: { value: new THREE.Color(0xa6b8ff) }
+      glowColor: { value: new THREE.Color(0xdfe8ff) },
+      glowColor2: { value: new THREE.Color(0xa8c0ff) }
     },
     vertexShader: [
       'varying vec3 vNormal;',
@@ -1183,11 +1262,11 @@
   (function drawHaloSprite() {
     const c = glowCanvas.getContext('2d');
     const g = c.createRadialGradient(256, 256, 20, 256, 256, 250);
-    g.addColorStop(0,    'rgba(255,252,235,0.85)');
-    g.addColorStop(0.20, 'rgba(255,232,170,0.55)');
-    g.addColorStop(0.42, 'rgba(255,190,120,0.25)');
-    g.addColorStop(0.70, 'rgba(160,130,255,0.10)');
-    g.addColorStop(1,    'rgba(80,60,200,0)');
+    g.addColorStop(0,    'rgba(250,252,255,0.80)');
+    g.addColorStop(0.20, 'rgba(215,228,255,0.48)');
+    g.addColorStop(0.42, 'rgba(160,190,255,0.22)');
+    g.addColorStop(0.70, 'rgba(120,150,255,0.08)');
+    g.addColorStop(1,    'rgba(60,80,200,0)');
     c.fillStyle = g;
     c.fillRect(0, 0, 512, 512);
   })();
@@ -1196,10 +1275,9 @@
   moonGroup.add(moonHaloSprite);
 
   /* =========================================================
-     VÒNG QUỸ ĐẠO NẰM NGANG (MẶT PHẲNG XY ĐỐI DIỆN CAMERA)
+     VÒNG QUỸ ĐẠO NẰM NGANG
      ========================================================= */
   const orbitGroup = new THREE.Group();
-  // Không nghiêng: nằm ngang cân đối như ảnh mẫu
   orbitGroup.rotation.x = 0;
   orbitGroup.rotation.z = 0;
   scene.add(orbitGroup);
@@ -1565,7 +1643,7 @@
   const g5 = createSpiralGalaxySprite(true);  g5.position.set(-34, 14, 42);  scene.add(g5);
 
   /* =========================================================
-     UI BUTTONS (CHỈ GIỮ THU PHÓNG & ĐẶT LẠI)
+     UI BUTTONS
      ========================================================= */
   const btnZoomIn  = document.getElementById('btnZoomIn');
   const btnZoomOut = document.getElementById('btnZoomOut');
@@ -1576,13 +1654,13 @@
   });
 
   btnZoomOut.addEventListener('click', function () {
-    camState.targetRadius = Math.min(34, camState.targetRadius + 2.0);
+    camState.targetRadius = Math.min(32, camState.targetRadius + 2.0);
   });
 
   btnReset.addEventListener('click', resetView);
 
   /* =========================================================
-     VÒNG LẶP RENDER & ANIMATION
+     VÒNG LẶP RENDER
      ========================================================= */
   const clock = new THREE.Clock();
 
@@ -1593,9 +1671,8 @@
     const pulse = 1 + 0.022 * Math.sin(t * 1.1);
     moonGroup.scale.set(pulse, pulse, pulse);
     moonHaloSprite.material.opacity = 0.88 + 0.12 * Math.sin(t * 1.3);
-    moonLight.intensity = 2.4 + 0.25 * Math.sin(t * 1.4);
+    moonLight.intensity = 2.2 + 0.25 * Math.sin(t * 1.4);
 
-    // Giữ chuột luôn ở giữa mặt trăng (rotation.y cố định -PI/2)
     moonMesh.rotation.y = -Math.PI / 2;
 
     iconSprites.forEach(function (it, idx) {
@@ -1607,7 +1684,6 @@
       it.sprite.scale.set(baseScale * sc, baseScale * sc, 1);
     });
 
-    // Vòng trang trí sao nhấp nháy nhẹ (không xoay quỹ đạo)
     decoGroup.children.forEach(function (sp, i) {
       sp.material.opacity = 0.75 + 0.25 * Math.sin(t * 2.0 + i * 0.7);
     });
@@ -1624,14 +1700,20 @@
   }
 
   /* =========================================================
-     RESIZE
+     RESIZE (GIỮ KHUNG NGANG 4:3)
      ========================================================= */
-  window.addEventListener('resize', function () {
-    camera.aspect = window.innerWidth / window.innerHeight;
+  function resizeRenderer() {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+    if (w === 0 || h === 0) return;
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+    renderer.setSize(w, h);
+  }
 
+  window.addEventListener('resize', resizeRenderer);
+
+  resizeRenderer();
   updateCamera(true);
   animate();
 
