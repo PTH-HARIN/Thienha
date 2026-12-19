@@ -30,20 +30,8 @@
     position: fixed; top: 12px; left: 12px; z-index: 20;
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   }
-  .hud-stat {
-    display: flex; align-items: baseline; gap: 5px;
-    background: rgba(10, 16, 40, .68);
-    border: 1px solid rgba(160, 190, 255, .25);
-    border-radius: 999px;
-    padding: 5px 12px;
-    backdrop-filter: blur(8px);
-  }
-  .hud-num {
-    font-size: 16px; font-weight: 800; color: #ffe8b0;
-    text-shadow: 0 0 12px rgba(255, 220, 140, .7);
-  }
-  .hud-lbl { font-size: 10px; letter-spacing: .08em; color: rgba(200, 218, 255, .65); text-transform: uppercase; }
   .hud-btn {
+    display: inline-flex; align-items: center; gap: 6px;
     font-size: 11px; letter-spacing: .06em;
     padding: 7px 13px; border-radius: 999px;
     background: rgba(30, 42, 100, .78);
@@ -52,7 +40,12 @@
     backdrop-filter: blur(8px);
     transition: all .2s ease;
   }
-  .hud-btn:hover { background: rgba(60, 80, 160, .85); border-color: rgba(255, 225, 150, .7); box-shadow: 0 0 20px rgba(255, 220, 140, .35); }
+  .hud-btn svg { width: 13px; height: 13px; display: block; }
+  .hud-btn:hover {
+    background: rgba(60, 80, 160, .85);
+    border-color: rgba(255, 225, 150, .7);
+    box-shadow: 0 0 20px rgba(255, 220, 140, .35);
+  }
 
   /* Nút dưới */
   .hud-bottom {
@@ -101,7 +94,14 @@
     display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
     padding-bottom: 12px; border-bottom: 1px solid rgba(160, 190, 255, .18);
   }
-  .modal-star { font-size: 26px; filter: drop-shadow(0 0 12px rgba(255, 220, 140, .9)); }
+  .modal-star {
+    display: grid; place-items: center;
+    width: 26px; height: 26px;
+    color: #ffe8b0;
+    filter: drop-shadow(0 0 12px rgba(255, 220, 140, .9));
+    flex-shrink: 0;
+  }
+  .modal-star svg { width: 100%; height: 100%; display: block; }
   .modal-title {
     font-size: 13px; letter-spacing: .18em; text-transform: uppercase;
     color: #ffe8b0; text-shadow: 0 0 14px rgba(255, 220, 140, .7);
@@ -134,11 +134,13 @@
   .empty-box h2 { color: #ffe8b0; font-size: 18px; letter-spacing: .1em; margin-bottom: 10px; }
   .empty-box p { color: rgba(200, 218, 255, .7); font-size: 13px; margin-bottom: 20px; }
   .empty-box a {
-    display: inline-block; padding: 10px 22px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 22px; border-radius: 999px;
     background: linear-gradient(90deg, #5a78ff, #a060ff);
     color: #fff; text-decoration: none; font-weight: 600; letter-spacing: .06em;
     box-shadow: 0 0 26px rgba(120, 140, 255, .55);
   }
+  .empty-box a svg { width: 14px; height: 14px; display: block; }
 </style>
 </head>
 <body>
@@ -147,23 +149,25 @@
 
 <!-- HUD -->
 <div class="galaxy-hud">
-  <div class="hud-stat">
-    <span class="hud-num" id="hudStars">0</span>
-    <span class="hud-lbl">ngôi sao</span>
-  </div>
-  <div class="hud-stat">
-    <span class="hud-num" id="hudSeen">0</span>
-    <span class="hud-lbl">đã xem</span>
-  </div>
-  <a href="write.html" class="hud-btn">✍️ Viết nội dung</a>
+  <a href="write.html" class="hud-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 20h9"/>
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+    </svg>
+    Viết nội dung
+  </a>
 </div>
 
 <!-- Modal -->
 <div class="modal" id="modal">
   <div class="modal-card">
     <div class="modal-head">
-      <span class="modal-star">⭐</span>
-      <span class="modal-title">Ngôi sao <span id="modalIndex">#1</span></span>
+      <span class="modal-star" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      </span>
+      <span class="modal-title">Ngôi sao may mắn</span>
     </div>
     <p class="modal-text" id="modalText"></p>
     <div class="modal-actions">
@@ -176,8 +180,14 @@
 <div class="empty-hint" id="emptyHint">
   <div class="empty-box">
     <h2>Chưa có nội dung nào</h2>
-    <p>Hãy viết vài dòng để chúng trở thành các ngôi sao trên Thiên Hà.</p>
-    <a href="write.html">✍️ Đi viết nội dung</a>
+    <p>Hãy viết vài dòng để chúng trở thành các ngôi sao may mắn trên Thiên Hà.</p>
+    <a href="write.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+      </svg>
+      Đi viết nội dung
+    </a>
   </div>
 </div>
 
@@ -194,36 +204,56 @@
   "use strict";
 
   /* =========================================================
-     STORAGE (dùng chung với write.html)
+     STORAGE / JSON
      ========================================================= */
   const STORAGE_KEY = 'galaxy_stars_v1';
+
+  function normalizeContents(arr) {
+    const out = [];
+    const seen = new Set();
+    (arr || []).forEach(function (c, i) {
+      let text = '';
+      if (typeof c === 'string') text = c;
+      else if (c && typeof c === 'object') text = c.text || '';
+      text = String(text).trim();
+      if (!text || seen.has(text)) return;
+      seen.add(text);
+      out.push({
+        id: (c && c.id) || ('c_' + i),
+        text: text
+      });
+    });
+    return out;
+  }
 
   function loadStoredContents() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       const data = JSON.parse(raw);
-      if (Array.isArray(data)) return data;
-      if (data && Array.isArray(data.contents)) return data.contents;
+      if (Array.isArray(data)) return normalizeContents(data);
+      if (data && Array.isArray(data.contents)) return normalizeContents(data.contents);
       return null;
     } catch (e) { return null; }
   }
 
   function saveStoredContents(contents) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ contents: contents }));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ contents: contents })); } catch (e) {}
   }
 
   async function loadContentsWithFallback() {
     const stored = loadStoredContents();
     if (stored && stored.length > 0) return stored;
+
     try {
       const res = await fetch('stars.json', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         const contents = Array.isArray(data) ? data : (data.contents || []);
-        if (contents.length > 0) {
-          saveStoredContents(contents);
-          return contents;
+        const norm = normalizeContents(contents);
+        if (norm.length > 0) {
+          saveStoredContents(norm);
+          return norm;
         }
       }
     } catch (e) {}
@@ -427,7 +457,6 @@
      ICONS
      ========================================================= */
 
-  /* ---------- GÀ ---------- */
   function createRoosterCanvas() {
     const c = makeCanvas(512, 512);
     const ctx = c.getContext('2d');
@@ -467,7 +496,6 @@
     return c;
   }
 
-  /* ---------- VỊT ---------- */
   function createDuckCanvas() {
     const c = makeCanvas(512, 512);
     const ctx = c.getContext('2d');
@@ -496,7 +524,6 @@
     return c;
   }
 
-  /* ---------- 🐯 HỔ (NHÌN NGHIÊNG 4 CHÂN, CÓ VẰN) ---------- */
   function createTigerCanvas() {
     const c = makeCanvas(512, 512);
     const ctx = c.getContext('2d');
@@ -504,21 +531,18 @@
     const S = { glow: '#ff9a3c', lineWidth: 8,  glowBlur: 12 };
     const W = { glow: '#ffe0b0', lineWidth: 9,  glowBlur: 14 };
 
-    // Đuôi cong lên
     neonPath(ctx, function (x) {
       x.moveTo(430, 214);
       x.bezierCurveTo(468, 196, 494, 164, 486, 128);
       x.bezierCurveTo(480, 108, 460, 102, 450, 118);
       x.bezierCurveTo(442, 132, 450, 150, 464, 156);
     }, O);
-    // Vằn đuôi
     neonPath(ctx, function (x) {
       x.moveTo(446, 206); x.lineTo(462, 196);
       x.moveTo(468, 184); x.lineTo(482, 172);
       x.moveTo(484, 154); x.lineTo(498, 148);
     }, S);
 
-    // Thân
     neonPath(ctx, function (x) {
       x.moveTo(200, 186);
       x.bezierCurveTo(250, 166, 340, 164, 400, 178);
@@ -530,41 +554,32 @@
       x.closePath();
     }, O);
 
-    // Chân trước xa
     neonPath(ctx, function (x) {
       x.moveTo(246, 308);
       x.bezierCurveTo(242, 344, 242, 378, 248, 408);
       x.bezierCurveTo(252, 424, 264, 428, 268, 416);
     }, O);
-
-    // Chân trước gần
     neonPath(ctx, function (x) {
       x.moveTo(208, 302);
       x.bezierCurveTo(198, 338, 192, 378, 192, 410);
       x.bezierCurveTo(192, 428, 210, 432, 216, 418);
     }, O);
-
-    // Chân sau xa
     neonPath(ctx, function (x) {
       x.moveTo(390, 290);
       x.bezierCurveTo(408, 320, 418, 358, 416, 400);
       x.bezierCurveTo(416, 420, 432, 424, 438, 410);
     }, O);
-
-    // Chân sau gần
     neonPath(ctx, function (x) {
       x.moveTo(354, 298);
       x.bezierCurveTo(370, 316, 376, 342, 372, 368);
       x.bezierCurveTo(368, 394, 358, 410, 348, 422);
       x.bezierCurveTo(342, 432, 326, 430, 324, 416);
     }, O);
-    // Đùi sau
     neonPath(ctx, function (x) {
       x.moveTo(374, 284);
       x.bezierCurveTo(394, 298, 402, 320, 398, 342);
     }, S);
 
-    // Vằn thân (dọc lưng xuống)
     [[230, 182, 244, 234], [274, 172, 276, 224], [318, 170, 316, 222],
      [360, 174, 352, 224], [400, 186, 386, 232]].forEach(function (s) {
       neonPath(ctx, function (x) {
@@ -572,69 +587,48 @@
         x.bezierCurveTo(s[0] - 6, s[1] + 20, s[2] - 4, s[3] - 14, s[2], s[3]);
       }, S);
     });
-    // Vằn hông
     [[246, 282, 256, 312], [292, 290, 298, 318],
      [340, 290, 342, 318], [386, 280, 384, 308]].forEach(function (s) {
       neonPath(ctx, function (x) { x.moveTo(s[0], s[1]); x.lineTo(s[2], s[3]); }, S);
     });
 
-    // Tai
     neonCircle(ctx, 120, 142, 22, O);
     neonCircle(ctx, 180, 136, 22, O);
     neonCircle(ctx, 120, 142, 11, W);
     neonCircle(ctx, 180, 136, 11, W);
 
-    // Đầu
     neonCircle(ctx, 150, 198, 56, O);
-
-    // Mõm
-    neonPath(ctx, function (x) {
-      x.ellipse(92, 222, 40, 26, -0.12, 0, Math.PI * 2);
-    }, O);
-
-    // Mũi
+    neonPath(ctx, function (x) { x.ellipse(92, 222, 40, 26, -0.12, 0, Math.PI * 2); }, O);
     neonPath(ctx, function (x) {
       x.moveTo(58, 214);
       x.bezierCurveTo(50, 220, 52, 232, 62, 232);
       x.bezierCurveTo(70, 232, 76, 226, 74, 218);
     }, W);
-
-    // Miệng
     neonPath(ctx, function (x) {
       x.moveTo(58, 232);
       x.quadraticCurveTo(68, 246, 86, 240);
       x.moveTo(70, 240);
       x.quadraticCurveTo(78, 250, 90, 246);
     }, W);
-
-    // Mắt
     neonPath(ctx, function (x) { x.ellipse(128, 188, 11, 9, -0.15, 0, Math.PI * 2); }, S);
     neonDot(ctx, 126, 188, 5, '#ffe0b0');
-
-    // Vằn trán
     neonPath(ctx, function (x) {
       x.moveTo(138, 156); x.lineTo(146, 174);
       x.moveTo(156, 150); x.lineTo(158, 170);
       x.moveTo(174, 152); x.lineTo(168, 172);
     }, S);
-
-    // Vằn má
     neonPath(ctx, function (x) {
       x.moveTo(108, 202); x.lineTo(90, 206);
       x.moveTo(110, 214); x.lineTo(92, 220);
     }, S);
-
-    // Râu mép
     neonPath(ctx, function (x) {
       x.moveTo(110, 232); x.lineTo(72, 228);
       x.moveTo(112, 242); x.lineTo(74, 244);
       x.moveTo(116, 250); x.lineTo(80, 260);
     }, S);
-
     return c;
   }
 
-  /* ---------- 🐶 CHÓ (NHÌN NGHIÊNG ĐANG CHẠY) ---------- */
   function createDogCanvas() {
     const c = makeCanvas(512, 512);
     const ctx = c.getContext('2d');
@@ -642,7 +636,6 @@
     const S = { glow: '#ffd6a0', lineWidth: 8,  glowBlur: 12 };
     const W = { glow: '#ffe8c8', lineWidth: 9,  glowBlur: 14 };
 
-    // Đuôi vểnh
     neonPath(ctx, function (x) {
       x.moveTo(386, 196);
       x.bezierCurveTo(430, 178, 462, 142, 456, 106);
@@ -650,7 +643,6 @@
       x.bezierCurveTo(412, 112, 420, 130, 434, 136);
     }, O);
 
-    // Thân chạy
     neonPath(ctx, function (x) {
       x.moveTo(196, 186);
       x.bezierCurveTo(240, 164, 320, 162, 372, 178);
@@ -662,7 +654,6 @@
       x.closePath();
     }, O);
 
-    // Chân trước xa (vươn tới trước)
     neonPath(ctx, function (x) {
       x.moveTo(226, 292);
       x.bezierCurveTo(200, 320, 178, 348, 162, 372);
@@ -673,7 +664,6 @@
       x.moveTo(176, 382); x.lineTo(178, 368);
     }, S);
 
-    // Chân trước gần
     neonPath(ctx, function (x) {
       x.moveTo(196, 288);
       x.bezierCurveTo(166, 318, 140, 348, 122, 374);
@@ -684,7 +674,6 @@
       x.moveTo(136, 386); x.lineTo(138, 372);
     }, S);
 
-    // Chân sau xa (đạp về sau)
     neonPath(ctx, function (x) {
       x.moveTo(360, 276);
       x.bezierCurveTo(392, 304, 420, 328, 442, 346);
@@ -694,7 +683,6 @@
       x.moveTo(436, 360); x.lineTo(438, 348);
     }, S);
 
-    // Chân sau gần
     neonPath(ctx, function (x) {
       x.moveTo(336, 282);
       x.bezierCurveTo(364, 312, 390, 338, 412, 358);
@@ -704,13 +692,11 @@
       x.moveTo(406, 370); x.lineTo(408, 358);
     }, S);
 
-    // Đùi sau
     neonPath(ctx, function (x) {
       x.moveTo(358, 262);
       x.bezierCurveTo(378, 274, 384, 294, 380, 312);
     }, S);
 
-    // Tai cụp
     neonPath(ctx, function (x) {
       x.moveTo(158, 132);
       x.bezierCurveTo(182, 140, 182, 176, 166, 198);
@@ -719,40 +705,20 @@
       x.closePath();
     }, O);
 
-    // Đầu
     neonCircle(ctx, 144, 174, 48, O);
-
-    // Mõm
-    neonPath(ctx, function (x) {
-      x.ellipse(88, 192, 34, 24, 0.08, 0, Math.PI * 2);
-    }, O);
-
-    // Mũi
+    neonPath(ctx, function (x) { x.ellipse(88, 192, 34, 24, 0.08, 0, Math.PI * 2); }, O);
     neonCircle(ctx, 58, 186, 9, W);
-
-    // Miệng
-    neonPath(ctx, function (x) {
-      x.moveTo(64, 196);
-      x.quadraticCurveTo(82, 210, 100, 202);
-    }, W);
-
-    // Lưỡi thè
+    neonPath(ctx, function (x) { x.moveTo(64, 196); x.quadraticCurveTo(82, 210, 100, 202); }, W);
     neonPath(ctx, function (x) {
       x.moveTo(80, 204);
       x.bezierCurveTo(72, 232, 92, 252, 108, 234);
       x.bezierCurveTo(114, 224, 106, 210, 96, 202);
     }, W);
-
-    // Mắt
     neonDot(ctx, 118, 168, 7);
-    neonPath(ctx, function (x) {
-      x.arc(118, 168, 13, Math.PI * 1.1, Math.PI * 1.9);
-    }, S);
-
+    neonPath(ctx, function (x) { x.arc(118, 168, 13, Math.PI * 1.1, Math.PI * 1.9); }, S);
     return c;
   }
 
-  /* ---------- HÀNH TINH CÓ VÀNH ---------- */
   function createRingedPlanetCanvas() {
     const c = makeCanvas(512, 512);
     const ctx = c.getContext('2d');
@@ -780,7 +746,6 @@
     return c;
   }
 
-  /* ---------- TRÀ SỮA ---------- */
   function createMilkteaCanvas() {
     const c = makeCanvas(512, 512);
     const ctx = c.getContext('2d');
@@ -820,7 +785,7 @@
   }
 
   /* =========================================================
-     CHÚ HAMSTER GIỮA MẶT TRĂNG
+     HAMSTER GIỮA MẶT TRĂNG
      ========================================================= */
   function drawHamsterOnMoon(ctx, cx, cy, scale) {
     const bR = 330 * scale;
@@ -931,7 +896,7 @@
   }
 
   /* =========================================================
-     TEXTURE MẶT TRĂNG 1 BÊN SÁNG 1 BÊN TỐI
+     TEXTURE MẶT TRĂNG
      ========================================================= */
   function drawSparkleShape(ctx, x, y, size, color) {
     ctx.save();
@@ -1172,7 +1137,7 @@
   }
 
   /* =========================================================
-     SPRITE & MATERIAL
+     SPRITE & TEXTURES
      ========================================================= */
   function canvasToSprite(canvas, scale, additive) {
     const tex = new THREE.CanvasTexture(canvas);
@@ -1340,6 +1305,20 @@
   }
   const softGlowTex = createSoftGlowTexture();
 
+  /* Texture chấm tròn nhỏ cho ngôi sao nội dung */
+  function createDotTexture() {
+    const c = makeCanvas(128, 128);
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.42, 'rgba(255,255,255,1)');
+    g.addColorStop(0.62, 'rgba(255,255,255,0.45)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  }
+  const dotTex = createDotTexture();
+
   const ringDecoAngles = [
     0.22, 0.54, 0.90, 1.16, 1.44, 1.78, 2.08, 2.42,
     2.74, 3.06, 3.36, 3.66, 3.98, 4.30, 4.62, 4.94, 5.26, 5.58, 5.90, 6.18
@@ -1377,7 +1356,7 @@
     new THREE.MeshBasicMaterial({ map: nebulaTex, side: THREE.BackSide, depthWrite: false })
   ));
 
-  (function addStars3D() {
+  const starPoints = (function addStars3D() {
     const count = 1800;
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(count * 3);
@@ -1401,10 +1380,9 @@
       opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
     }));
     scene.add(pts);
-    window.__starPoints = pts;
+    return pts;
   })();
 
-  // Hành tinh nền
   function createPlanetBandTexture(colors) {
     const c = makeCanvas(512, 256);
     const ctx = c.getContext('2d');
@@ -1535,38 +1513,27 @@
   })();
 
   /* =========================================================
-     HỆ THỐNG NGÔI SAO NỘI DUNG (từ JSON)
+     NGÔI SAO MAY MẮN (NỘI DUNG TỪ JSON)
      ========================================================= */
   const contentStarGroup = new THREE.Group();
   scene.add(contentStarGroup);
 
-  const contentStars = [];      // { content, group, core, glow, ring, revealed, index }
-  const contentHitMeshes = [];  // để raycast
+  const contentStars = [];
+  const contentHitMeshes = [];
   const raycaster = new THREE.Raycaster();
 
-  const hudStars = document.getElementById('hudStars');
-  const hudSeen  = document.getElementById('hudSeen');
-  const modal    = document.getElementById('modal');
-  const modalText   = document.getElementById('modalText');
-  const modalIndex  = document.getElementById('modalIndex');
-  const modalClose  = document.getElementById('modalClose');
-  const emptyHint   = document.getElementById('emptyHint');
-
-  function updateHud() {
-    hudStars.textContent = contentStars.length;
-    hudSeen.textContent = contentStars.filter(function (s) { return s.revealed; }).length;
-  }
+  const modal      = document.getElementById('modal');
+  const modalText  = document.getElementById('modalText');
+  const modalClose = document.getElementById('modalClose');
+  const emptyHint  = document.getElementById('emptyHint');
 
   function openModal(star) {
-    const total = contentStars.length;
-    modalIndex.textContent = '#' + (star.index + 1) + ' / ' + total;
     modalText.textContent = star.content.text || '(Không có nội dung)';
     modal.classList.add('open');
     star.revealed = true;
     star.core.material.color.setHex(0x9fe8ff);
     star.glow.material.color.setHex(0x9fe8ff);
     if (star.ring) star.ring.visible = true;
-    updateHud();
   }
 
   function closeModal() { modal.classList.remove('open'); }
@@ -1575,7 +1542,6 @@
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 
-  // Vị trí đặt sao nội dung (vòng ellipse quanh cảnh chính)
   function getContentStarPosition(i, N) {
     const angle = (i / N) * Math.PI * 2 + Math.PI / 2;
     const rx = 6.2 + (Math.random() - 0.5) * 0.7;
@@ -1588,18 +1554,14 @@
   }
 
   async function setupContentStars() {
-    const all = await loadContentsWithFallback();
-    const selected = all.filter(function (c) { return c.selected !== false && c.text && c.text.trim(); });
+    const selected = await loadContentsWithFallback();
 
     if (selected.length === 0) {
       emptyHint.classList.add('show');
-      updateHud();
       return;
     }
     emptyHint.classList.remove('show');
 
-    // Xáo trộn để nội dung phân bổ ngẫu nhiên vào các sao
-    // (mỗi sao giữ đúng 1 nội dung duy nhất, không bao giờ trùng)
     const shuffled = shuffle(selected.slice());
     const N = shuffled.length;
 
@@ -1609,40 +1571,40 @@
       const group = new THREE.Group();
       group.position.copy(pos);
 
-      // Quầng sáng
+      // Quầng sáng nhỏ
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({
         map: softGlowTex,
         color: 0xffd98a,
-        transparent: true, opacity: 0.55,
+        transparent: true, opacity: 0.6,
         depthWrite: false, blending: THREE.AdditiveBlending
       }));
-      glow.scale.set(2.8, 2.8, 1);
+      glow.scale.set(1.0, 1.0, 1);
       group.add(glow);
 
-      // Lõi sao 4 cánh
+      // Lõi chấm tròn nhỏ
       const core = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: sparkleTex,
+        map: dotTex,
         color: 0xffe8b0,
-        transparent: true, opacity: 0.97,
+        transparent: true, opacity: 0.98,
         depthWrite: false, blending: THREE.AdditiveBlending
       }));
-      core.scale.set(1.15, 1.15, 1);
+      core.scale.set(0.3, 0.3, 1);
       group.add(core);
 
-      // Vòng tròn nhỏ (ẩn khi chưa xem)
+      // Vòng nhỏ (ẩn khi chưa xem)
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.55, 0.62, 32),
+        new THREE.RingGeometry(0.2, 0.26, 24),
         new THREE.MeshBasicMaterial({
-          color: 0x9fe8ff, transparent: true, opacity: 0.75,
+          color: 0x9fe8ff, transparent: true, opacity: 0.8,
           side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
         })
       );
       ring.visible = false;
       group.add(ring);
 
-      // Hit mesh vô hình để raycast
+      // Vùng bấm vô hình
       const hitMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.62, 10, 10),
+        new THREE.SphereGeometry(0.5, 10, 10),
         new THREE.MeshBasicMaterial({ visible: false })
       );
       group.add(hitMesh);
@@ -1656,16 +1618,13 @@
         glow: glow,
         ring: ring,
         hitMesh: hitMesh,
-        revealed: false,
-        index: i
+        revealed: false
       };
       hitMesh.userData.star = star;
 
       contentStars.push(star);
       contentHitMeshes.push(hitMesh);
     }
-
-    updateHud();
   }
 
   /* --- Click vào ngôi sao --- */
@@ -1675,27 +1634,23 @@
     const my = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera({ x: mx, y: my }, camera);
 
-    // Gộp thêm moonMesh để nếu bị che thì bỏ qua
     const targets = contentHitMeshes.concat([moonMesh]);
     const hits = raycaster.intersectObjects(targets, false);
     if (hits.length === 0) return;
 
     const first = hits[0].object;
-    if (first === moonMesh) return; // bị mặt trăng che
+    if (first === moonMesh) return;
     const star = first.userData.star;
     if (!star) return;
 
     openModal(star);
   }
 
-  // Phân biệt click với kéo xoay
   let clickDown = null;
   let clickMoved = false;
   let clickMulti = false;
 
   container.addEventListener('pointerdown', function (e) {
-    // Lưu ý: handler này chạy SAU handler của orbit controls,
-    // nên camState.pointers.size đã được cập nhật
     if (camState.pointers.size === 1) {
       clickDown = { x: e.clientX, y: e.clientY, t: performance.now() };
       clickMoved = false;
@@ -1738,12 +1693,6 @@
      VÒNG LẶP RENDER
      ========================================================= */
   const clock = new THREE.Clock();
-  const mouse = { x: -9999, y: -9999 };
-
-  container.addEventListener('pointermove', function (e) {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-  });
 
   function animate() {
     requestAnimationFrame(animate);
@@ -1768,18 +1717,18 @@
       sp.material.opacity = 0.75 + 0.25 * Math.sin(t * 2.0 + i * 0.7);
     });
 
-    // Sao nội dung: nhấp nháy nhẹ + xoay vòng chậm
+    // Ngôi sao may mắn: chấm nhỏ nhấp nháy
     contentStars.forEach(function (s, i) {
-      const p = 1 + 0.16 * Math.sin(t * 2.6 + i * 1.3);
-      s.core.scale.set(1.15 * p, 1.15 * p, 1);
-      s.glow.scale.set(2.8 * p, 2.8 * p, 1);
+      const p = 1 + 0.18 * Math.sin(t * 2.8 + i * 1.3);
+      s.core.scale.set(0.3 * p, 0.3 * p, 1);
+      s.glow.scale.set(1.0 * p, 1.0 * p, 1);
       if (s.ring && s.ring.visible) {
         s.ring.lookAt(camera.position);
         s.ring.rotation.z += 0.008;
       }
     });
 
-    if (window.__starPoints) window.__starPoints.rotation.y = t * 0.004;
+    starPoints.rotation.y = t * 0.004;
     galaxies.forEach(function (g, i) {
       g.material.rotation += (i % 2 === 0 ? 1 : -1) * 0.0005;
     });
