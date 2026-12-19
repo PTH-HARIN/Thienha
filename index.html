@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>✍️ Viết nội dung cho các ngôi sao</title>
+<title>Viết nội dung cho các ngôi sao may mắn</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -26,10 +26,26 @@
     gap: 24px;
   }
 
-  header h1 {
+  header h1.page-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .h1-ico {
+    width: clamp(22px, 3vw, 30px);
+    height: clamp(22px, 3vw, 30px);
+    color: #ffe8b0;
+    filter: drop-shadow(0 0 12px rgba(255, 224, 150, .7));
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .title-text {
     font-size: clamp(20px, 3vw, 30px);
     font-weight: 800;
-    letter-spacing: .18em;
+    letter-spacing: .16em;
     text-transform: uppercase;
     background: linear-gradient(90deg, #ffe9b0, #ffffff, #c9b6ff, #ffe9b0);
     background-size: 300% 100%;
@@ -39,6 +55,7 @@
     animation: shimmer 7s linear infinite;
     filter: drop-shadow(0 0 14px rgba(255, 224, 150, .55));
   }
+
   header p {
     margin-top: 8px;
     font-size: 13px;
@@ -55,6 +72,90 @@
     padding: 20px;
     backdrop-filter: blur(10px);
     box-shadow: 0 0 40px rgba(60, 90, 220, .18);
+  }
+
+  /* Gợi ý */
+  .suggest-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .suggest-title {
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #ffe8b0;
+    font-weight: 700;
+  }
+  .suggest-hint {
+    font-size: 12px;
+    color: rgba(180, 200, 240, .5);
+    margin-top: 4px;
+  }
+
+  .suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .suggest-empty {
+    font-size: 12.5px;
+    color: rgba(180, 200, 240, .45);
+    font-style: italic;
+    padding: 4px 2px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 6px;
+    max-width: 100%;
+    background: rgba(4, 8, 22, .7);
+    border: 1px solid rgba(160, 190, 255, .25);
+    border-radius: 14px;
+    padding: 7px 8px 7px 13px;
+    color: #dbe6ff;
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .chip:hover {
+    border-color: rgba(255, 225, 150, .6);
+    background: rgba(20, 30, 70, .8);
+    box-shadow: 0 0 14px rgba(255, 220, 140, .18);
+  }
+  .chip.active {
+    border-color: rgba(255, 225, 150, .9);
+    background: rgba(60, 80, 160, .75);
+    color: #fff7e0;
+    box-shadow: 0 0 16px rgba(255, 220, 140, .28);
+  }
+  .chip-text {
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .chip-del {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(255, 150, 170, .75);
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .chip-del:hover {
+    background: rgba(160, 40, 70, .6);
+    color: #fff;
   }
 
   textarea {
@@ -81,7 +182,9 @@
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
   .btn {
-    display: inline-flex; align-items: center; gap: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 9px 18px;
     border-radius: 999px;
     background: rgba(30, 42, 100, .75);
@@ -107,9 +210,7 @@
     font-weight: 600;
     box-shadow: 0 0 26px rgba(120, 140, 255, .5);
   }
-  .btn.primary:hover {
-    box-shadow: 0 0 34px rgba(160, 140, 255, .7);
-  }
+  .btn.primary:hover { box-shadow: 0 0 34px rgba(160, 140, 255, .7); }
   .btn.danger {
     background: rgba(120, 30, 50, .55);
     border-color: rgba(255, 120, 140, .4);
@@ -118,134 +219,49 @@
     background: rgba(160, 40, 70, .75);
     border-color: rgba(255, 160, 180, .7);
   }
+  .btn.small { padding: 6px 12px; font-size: 11.5px; }
 
-  .stats {
-    display: flex; gap: 10px; flex-wrap: wrap;
-  }
+  .ico { width: 14px; height: 14px; flex-shrink: 0; display: block; }
+
+  /* Chỉ còn 1 ô: số ngôi sao may mắn */
+  .stats { display: flex; justify-content: center; }
   .stat {
-    flex: 1; min-width: 140px;
+    min-width: 240px;
+    flex: 0 1 auto;
     background: rgba(10, 16, 40, .72);
     border: 1px solid rgba(160, 190, 255, .22);
     border-radius: 14px;
-    padding: 14px 18px;
-    display: flex; flex-direction: column;
+    padding: 14px 28px;
+    display: flex;
+    flex-direction: column;
     align-items: center;
   }
   .stat .num {
-    font-size: 26px; font-weight: 800;
+    font-size: 28px;
+    font-weight: 800;
     color: #ffe8b0;
     text-shadow: 0 0 16px rgba(255, 220, 140, .6);
   }
   .stat .lbl {
-    font-size: 10px; letter-spacing: .12em;
+    font-size: 10px;
+    letter-spacing: .12em;
     text-transform: uppercase;
     color: rgba(200, 218, 255, .55);
     margin-top: 4px;
   }
 
-  .list-head {
-    display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: 10px;
-    margin-bottom: 14px;
-  }
-  .list-head h2 {
-    font-size: 15px; letter-spacing: .14em;
-    text-transform: uppercase;
-    color: #ffe8b0;
-  }
-  .list-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .list-actions .btn { padding: 6px 12px; font-size: 11px; }
-
-  .list { display: flex; flex-direction: column; gap: 10px; }
-
-  .item {
-    display: flex; align-items: flex-start; gap: 12px;
-    background: rgba(6, 10, 26, .7);
-    border: 1px solid rgba(160, 190, 255, .18);
-    border-radius: 12px;
-    padding: 12px 14px;
-    transition: border-color .2s ease, background .2s ease;
-  }
-  .item:hover {
-    border-color: rgba(255, 225, 150, .4);
-    background: rgba(12, 20, 48, .8);
-  }
-  .item.deselected { opacity: .5; }
-
-  .item-check {
-    appearance: none;
-    width: 20px; height: 20px;
-    border-radius: 6px;
-    border: 1.5px solid rgba(160, 190, 255, .5);
-    background: rgba(4, 8, 22, .7);
-    cursor: pointer;
-    flex-shrink: 0;
-    margin-top: 2px;
-    position: relative;
-    transition: all .18s ease;
-  }
-  .item-check:checked {
-    background: linear-gradient(135deg, #5a78ff, #a060ff);
-    border-color: rgba(255, 255, 255, .6);
-    box-shadow: 0 0 12px rgba(120, 140, 255, .55);
-  }
-  .item-check:checked::after {
-    content: "✓";
-    position: absolute;
-    inset: 0;
-    display: grid; place-items: center;
-    font-size: 13px; font-weight: 800; color: #fff;
-  }
-
-  .item-body { flex: 1; min-width: 0; }
-  .item-text {
-    font-size: 15px; line-height: 1.55;
-    color: #eaf1ff;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .item-meta {
-    display: block;
-    font-size: 10.5px;
-    color: rgba(180, 200, 240, .45);
-    margin-top: 6px;
-    letter-spacing: .04em;
-  }
-
-  .item-del {
-    background: transparent;
-    border: 1px solid rgba(255, 120, 140, .3);
-    color: rgba(255, 140, 160, .85);
-    width: 28px; height: 28px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 14px;
-    flex-shrink: 0;
-    transition: all .18s ease;
-  }
-  .item-del:hover {
-    background: rgba(160, 40, 70, .55);
-    color: #fff;
-    border-color: rgba(255, 160, 180, .7);
-  }
-
-  .empty {
-    text-align: center;
-    padding: 40px 20px;
-    color: rgba(180, 200, 240, .45);
-    font-size: 14px;
-    font-style: italic;
-  }
-
   .file-section {
-    display: flex; gap: 10px; flex-wrap: wrap;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
     justify-content: center;
     padding-top: 6px;
   }
 
   .toast {
     position: fixed;
-    bottom: 24px; left: 50%;
+    bottom: 24px;
+    left: 50%;
     transform: translateX(-50%) translateY(20px);
     background: rgba(20, 30, 70, .95);
     border: 1px solid rgba(255, 225, 150, .55);
@@ -267,7 +283,6 @@
 
   @media (max-width: 600px) {
     body { padding: 20px 12px 60px; }
-    .stat { min-width: 110px; }
   }
 </style>
 </head>
@@ -276,56 +291,81 @@
 <div class="wrap">
 
   <header>
-    <h1>✍️ Viết nội dung cho các ngôi sao</h1>
-    <p>Mỗi nội dung bạn viết sẽ trở thành <b>một ngôi sao</b> trên trang Thiên Hà. Nội dung được lưu vào JSON và mỗi ngôi sao giữ đúng một nội dung — không bao giờ trùng.</p>
+    <h1 class="page-title">
+      <svg class="h1-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+      </svg>
+      <span class="title-text">Viết nội dung cho các ngôi sao may mắn</span>
+    </h1>
+    <p>Mỗi nội dung bạn viết sẽ trở thành một ngôi sao may mắn trong Thiên Hà.</p>
   </header>
 
-  <!-- Soạn nội dung -->
+  <!-- Khối nhập nội dung + gợi ý -->
   <section class="card">
+    <div class="suggest-head">
+      <div>
+        <div class="suggest-title">Gợi ý nội dung đã lưu</div>
+        <div class="suggest-hint">Nhấp vào một gợi ý để điền vào ô bên dưới, hoặc tự viết nội dung mới.</div>
+      </div>
+      <button class="btn small danger" id="btnClearAll" title="Xóa tất cả">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+        Xóa tất cả
+      </button>
+    </div>
+
+    <div class="suggestions" id="suggestions"></div>
+
     <textarea id="input" placeholder="Viết điều gì đó... (ví dụ: Hôm nay trời đẹp quá!)"></textarea>
+
     <div class="row" style="margin-top:14px;">
-      <button class="btn primary" id="btnSave">💾 Lưu nội dung</button>
-      <a class="btn" href="index.html">🌌 Chuyển đến Thiên Hà</a>
+      <button class="btn primary" id="btnSave">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/>
+          <polyline points="7 3 7 8 15 8"/>
+        </svg>
+        Lưu nội dung
+      </button>
+      <a class="btn" href="thienha.html">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+        Chuyển đến Thiên Hà
+      </a>
     </div>
   </section>
 
-  <!-- Thống kê -->
+  <!-- Chỉ hiển thị số ngôi sao may mắn -->
   <section class="stats">
     <div class="stat">
-      <span class="num" id="statTotal">0</span>
-      <span class="lbl">tổng nội dung</span>
-    </div>
-    <div class="stat">
-      <span class="num" id="statSelected">0</span>
-      <span class="lbl">đang chọn</span>
-    </div>
-    <div class="stat">
       <span class="num" id="statStars">0</span>
-      <span class="lbl">ngôi sao trên Thiên Hà</span>
+      <span class="lbl">ngôi sao may mắn</span>
     </div>
-  </section>
-
-  <!-- Danh sách -->
-  <section class="card">
-    <div class="list-head">
-      <h2>Nội dung đã viết</h2>
-      <div class="list-actions">
-        <button class="btn" id="btnSelectAll">Chọn tất cả</button>
-        <button class="btn" id="btnDeselectAll">Bỏ chọn</button>
-        <button class="btn danger" id="btnClear">Xóa tất cả</button>
-      </div>
-    </div>
-    <div class="list" id="list"></div>
   </section>
 
   <!-- Xuất / nhập JSON -->
   <section class="file-section">
-    <button class="btn" id="btnExport">⬇️ Lưu file JSON</button>
+    <button class="btn" id="btnExport">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Lưu
+    </button>
     <label class="btn">
-      ⬆️ Nhập file JSON
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      Nhập file JSON
       <input type="file" id="fileInput" accept=".json,application/json" hidden>
     </label>
-    <a class="btn" href="thienha.html">🌌 Chuyển đến Thiên Hà</a>
   </section>
 
 </div>
@@ -338,47 +378,52 @@
 
   const STORAGE_KEY = 'galaxy_stars_v1';
 
-  /* ---------- Storage ---------- */
+  /* ---------- Chuẩn hoá & lưu trữ ---------- */
+  function normalizeContents(arr) {
+    const out = [];
+    const seen = new Set();
+    (arr || []).forEach(function (c, i) {
+      let text = '';
+      if (typeof c === 'string') text = c;
+      else if (c && typeof c === 'object') text = c.text || '';
+      text = String(text).trim();
+      if (!text || seen.has(text)) return;
+      seen.add(text);
+      out.push({
+        id: (c && c.id) || ('c_' + Date.now() + '_' + i),
+        text: text,
+        createdAt: (c && c.createdAt) || Date.now()
+      });
+    });
+    return out;
+  }
+
   function loadStored() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return [];
       const data = JSON.parse(raw);
       const arr = Array.isArray(data) ? data : (data.contents || []);
-      // Chuẩn hoá
-      return arr.map(function (c, i) {
-        if (typeof c === 'string') {
-          return { id: 'c_' + Date.now() + '_' + i, text: c, selected: true, createdAt: Date.now() };
-        }
-        return {
-          id: c.id || ('c_' + Date.now() + '_' + i),
-          text: c.text || '',
-          selected: c.selected !== false,
-          createdAt: c.createdAt || Date.now()
-        };
-      });
+      return normalizeContents(arr);
     } catch (e) { return []; }
   }
 
   function saveStored(arr) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ contents: arr }));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ contents: arr })); } catch (e) {}
   }
 
   let contents = loadStored();
+  let activeChipId = null;
 
   /* ---------- DOM ---------- */
-  const input        = document.getElementById('input');
-  const btnSave      = document.getElementById('btnSave');
-  const list         = document.getElementById('list');
-  const statTotal    = document.getElementById('statTotal');
-  const statSelected = document.getElementById('statSelected');
-  const statStars    = document.getElementById('statStars');
-  const btnSelectAll    = document.getElementById('btnSelectAll');
-  const btnDeselectAll  = document.getElementById('btnDeselectAll');
-  const btnClear        = document.getElementById('btnClear');
-  const btnExport       = document.getElementById('btnExport');
-  const fileInput       = document.getElementById('fileInput');
-  const toast           = document.getElementById('toast');
+  const input         = document.getElementById('input');
+  const btnSave       = document.getElementById('btnSave');
+  const suggestionsEl = document.getElementById('suggestions');
+  const statStars     = document.getElementById('statStars');
+  const btnClearAll   = document.getElementById('btnClearAll');
+  const btnExport     = document.getElementById('btnExport');
+  const fileInput     = document.getElementById('fileInput');
+  const toast         = document.getElementById('toast');
 
   let toastTimer = null;
   function showToast(msg) {
@@ -388,71 +433,71 @@
     toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
   }
 
-  /* ---------- Render ---------- */
-  function render() {
-    const total = contents.length;
-    const selected = contents.filter(function (c) { return c.selected; }).length;
+  /* ---------- Render phần gợi ý ---------- */
+  function renderSuggestions() {
+    suggestionsEl.innerHTML = '';
 
-    statTotal.textContent = total;
-    statSelected.textContent = selected;
-    statStars.textContent = selected;
-
-    list.innerHTML = '';
-    if (total === 0) {
-      const div = document.createElement('div');
-      div.className = 'empty';
-      div.textContent = 'Chưa có nội dung nào. Hãy viết ở trên rồi bấm "Lưu nội dung".';
-      list.appendChild(div);
+    if (contents.length === 0) {
+      const span = document.createElement('span');
+      span.className = 'suggest-empty';
+      span.textContent = 'Chưa có ngôi sao may mắn nào. Hãy viết nội dung đầu tiên ở trên.';
+      suggestionsEl.appendChild(span);
       return;
     }
 
-    contents.forEach(function (c, idx) {
-      const item = document.createElement('div');
-      item.className = 'item' + (c.selected ? '' : ' deselected');
-      item.dataset.id = c.id;
+    contents.forEach(function (c) {
+      const chip = document.createElement('div');
+      chip.className = 'chip' + (activeChipId === c.id ? ' active' : '');
+      chip.title = 'Chọn gợi ý này';
 
-      const check = document.createElement('input');
-      check.type = 'checkbox';
-      check.className = 'item-check';
-      check.checked = c.selected;
-      check.title = 'Chọn để xuất hiện thành ngôi sao trên Thiên Hà';
-      check.addEventListener('change', function () {
-        c.selected = check.checked;
-        saveStored(contents);
-        render();
-      });
-
-      const body = document.createElement('div');
-      body.className = 'item-body';
-      const p = document.createElement('p');
-      p.className = 'item-text';
-      p.textContent = c.text;
-      const meta = document.createElement('span');
-      meta.className = 'item-meta';
-      const d = new Date(c.createdAt);
-      meta.textContent = '#' + (idx + 1) + ' · ' + d.toLocaleString('vi-VN');
-      body.appendChild(p);
-      body.appendChild(meta);
+      const txt = document.createElement('span');
+      txt.className = 'chip-text';
+      txt.textContent = c.text;
 
       const del = document.createElement('button');
-      del.className = 'item-del';
-      del.innerHTML = '✕';
-      del.title = 'Xóa nội dung này';
-      del.addEventListener('click', function () {
+      del.type = 'button';
+      del.className = 'chip-del';
+      del.title = 'Xóa';
+      del.setAttribute('aria-label', 'Xóa');
+      del.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      del.addEventListener('click', function (ev) {
+        ev.stopPropagation();
         contents = contents.filter(function (x) { return x.id !== c.id; });
+        if (activeChipId === c.id) activeChipId = null;
         saveStored(contents);
         render();
-        showToast('Đã xóa');
+        showToast('Đã xóa ngôi sao may mắn');
       });
 
-      item.appendChild(check);
-      item.appendChild(body);
-      item.appendChild(del);
-      list.appendChild(item);
+      chip.appendChild(txt);
+      chip.appendChild(del);
+
+      chip.addEventListener('click', function () {
+        input.value = c.text;
+        activeChipId = c.id;
+        renderSuggestions();
+        input.focus();
+        try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
+      });
+
+      suggestionsEl.appendChild(chip);
     });
   }
 
-  /* ---------- Sự kiện ---------- */
+  function render() {
+    statStars.textContent = contents.length;
+    renderSuggestions();
+  }
+
+  /* ---------- Nhập tay: bỏ chọn chip đang active ---------- */
+  input.addEventListener('input', function () {
+    if (activeChipId !== null) {
+      activeChipId = null;
+      renderSuggestions();
+    }
+  });
+
+  /* ---------- Lưu nội dung ---------- */
   btnSave.addEventListener('click', function () {
     const text = input.value.trim();
     if (!text) {
@@ -460,52 +505,43 @@
       input.focus();
       return;
     }
+    if (contents.some(function (c) { return c.text.trim() === text; })) {
+      showToast('Nội dung này đã là một ngôi sao may mắn');
+      return;
+    }
+
     contents.push({
       id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
       text: text,
-      selected: true,
       createdAt: Date.now()
     });
     saveStored(contents);
     input.value = '';
+    activeChipId = null;
     render();
-    showToast('Đã lưu! Nội dung sẽ là 1 ngôi sao.');
+    showToast('Đã lưu! Nội dung là một ngôi sao may mắn mới.');
     input.focus();
   });
 
-  // Ctrl/Cmd + Enter để lưu
   input.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-      btnSave.click();
-    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') btnSave.click();
   });
 
-  btnSelectAll.addEventListener('click', function () {
-    contents.forEach(function (c) { c.selected = true; });
-    saveStored(contents);
-    render();
-  });
-
-  btnDeselectAll.addEventListener('click', function () {
-    contents.forEach(function (c) { c.selected = false; });
-    saveStored(contents);
-    render();
-  });
-
-  btnClear.addEventListener('click', function () {
+  /* ---------- Xóa tất cả ---------- */
+  btnClearAll.addEventListener('click', function () {
     if (contents.length === 0) return;
-    if (!confirm('Xóa toàn bộ ' + contents.length + ' nội dung?')) return;
+    if (!confirm('Xóa toàn bộ ' + contents.length + ' ngôi sao may mắn?')) return;
     contents = [];
+    activeChipId = null;
     saveStored(contents);
     render();
-    showToast('Đã xóa tất cả');
+    showToast('Đã xóa tất cả ngôi sao may mắn');
   });
 
   /* ---------- Xuất JSON ---------- */
   btnExport.addEventListener('click', async function () {
     const json = JSON.stringify({ contents: contents }, null, 2);
 
-    // Ưu tiên File System Access API (Chrome / Edge)
     if (window.showSaveFilePicker) {
       try {
         const handle = await window.showSaveFilePicker({
@@ -519,11 +555,9 @@
         return;
       } catch (e) {
         if (e.name === 'AbortError') return;
-        // rơi xuống tải file
       }
     }
 
-    // Dự phòng: tải xuống
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -544,49 +578,39 @@
       const text = await file.text();
       const data = JSON.parse(text);
       const arr = Array.isArray(data) ? data : (data.contents || []);
-      if (!Array.isArray(arr)) throw new Error('bad');
-
-      const imported = arr.map(function (c, i) {
-        if (typeof c === 'string') {
-          return { id: 'c_' + Date.now() + '_' + i, text: c, selected: true, createdAt: Date.now() };
-        }
-        return {
-          id: c.id || ('c_' + Date.now() + '_' + i),
-          text: c.text || '',
-          selected: c.selected !== false,
-          createdAt: c.createdAt || Date.now()
-        };
-      }).filter(function (c) { return c.text.trim().length > 0; });
-
+      const imported = normalizeContents(arr);
       contents = imported;
+      activeChipId = null;
       saveStored(contents);
       render();
-      showToast('Đã nhập ' + contents.length + ' nội dung');
+      showToast('Đã nhập ' + contents.length + ' ngôi sao may mắn');
     } catch (e) {
       showToast('File JSON không hợp lệ');
     }
     this.value = '';
   });
 
+  /* ---------- Đồng bộ nếu tab khác thay đổi ---------- */
+  window.addEventListener('storage', function (e) {
+    if (e.key === STORAGE_KEY) {
+      contents = loadStored();
+      activeChipId = null;
+      render();
+    }
+  });
+
   /* ---------- Khởi chạy ---------- */
   render();
 
-  // Thử nạp stars.json nếu localStorage trống
   if (contents.length === 0) {
     fetch('stars.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data) return;
         const arr = Array.isArray(data) ? data : (data.contents || []);
-        if (!arr.length) return;
-        contents = arr.map(function (c, i) {
-          return {
-            id: c.id || ('c_' + Date.now() + '_' + i),
-            text: c.text || '',
-            selected: c.selected !== false,
-            createdAt: c.createdAt || Date.now()
-          };
-        });
+        const norm = normalizeContents(arr);
+        if (!norm.length) return;
+        contents = norm;
         saveStored(contents);
         render();
       })
